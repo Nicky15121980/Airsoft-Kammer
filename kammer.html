@@ -476,7 +476,7 @@ const mehrView = () => `<h1>Mehr</h1><h2>Aussehen</h2><div class="farben">${Obje
   <h2>Backup</h2><p>Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, am besten in iCloud Drive. Das Backup ist verschlüsselt und braucht das Passwort, das beim Sichern galt. Mit derselben Datei holst du deine Daten auch auf den Laptop oder zurück aufs Handy.</p>
   <p>Letztes Backup: ${db.backup ? esc(datum(db.backup)) : 'noch keins'}</p>
   <button class="btn" data-act="export">Backup sichern</button><button class="btn alt" data-act="import">Backup einspielen</button>${dateiFeld}
-  <button class="btn alt" data-act="b-kal">Erinnerung in den Kalender</button><h2>Nick-App</h2><p>Übernimmt Waffen, Teile, Packliste und Verliehenes aus einem Backup der Nick-App. Alles, was schon in der Kammer liegt, wird dabei ersetzt.</p><button class="btn alt" data-act="import">Aus der Nick-App übernehmen</button><h2>Artikel</h2><button class="btn alt" data-act="i-auf">Artikel importieren</button>${motivWahl()}${logoWahl()}<button class="btn alt" data-act="h-bild">${tresor.bild ? 'Anderes Hintergrundbild wählen' : 'Eigenes Hintergrundbild wählen'}</button><input type="file" id="hdatei" accept="image/*" hidden>${tresor.bild ? '<button class="btn alt" data-act="h-weg">Eigenes Bild löschen</button>' : ''}${updateLink()}`;
+  <button class="btn alt" data-act="b-kal">Erinnerung in den Kalender</button><h2>Nick-App</h2><p>Übernimmt Waffen, Teile und Packliste aus einem alten Backup der Nick-App. Alles, was schon in der Kammer liegt, wird dabei ersetzt.</p><button class="btn alt" data-act="import">Aus der Nick-App übernehmen</button><h2>Artikel</h2><button class="btn alt" data-act="i-auf">Artikel importieren</button>${motivWahl()}${logoWahl()}<button class="btn alt" data-act="h-bild">${tresor.bild ? 'Anderes Hintergrundbild wählen' : 'Eigenes Hintergrundbild wählen'}</button><input type="file" id="hdatei" accept="image/*" hidden>${tresor.bild ? '<button class="btn alt" data-act="h-weg">Eigenes Bild löschen</button>' : ''}${updateLink()}`;
 async function tresorKlick(b) {
   const T = tresor, a = b.dataset.act;
   if (a === 't-fidein' || a === 't-fidauf') return faceidKlick(b);
@@ -527,8 +527,8 @@ const leihTeil = x => tresor.liste.find(y => y.id === x.teil);
 const leihInfo = x => leihOffen(x) ? (x.bis ? (x.bis < heute() ? '<span class="minus">Überfällig seit ' : '<span>Zurück bis ') + esc(datum(x.bis)) + '</span>' : 'Seit ' + esc(datum(x.datum))) + (!x.was && x.zurueck.length ? ' · von ' + euro(x.cent) : '') : x.was ? 'Zurück seit ' + esc(datum(x.da)) : 'Zurückgezahlt';
 // Hinweis auf der Karte einer Waffe oder eines Teils
 const leihHinweis = i => db.verliehen.filter(x => x.teil === i && leihOffen(x)).map(x => `<div class="hinweis"><b>Verliehen an ${esc(x.name)}</b><p>${leihInfo(x)}</p><button class="btn" data-act="l-zeig" data-id="${esc(x.id)}">Ansehen</button></div>`).join('');
-const leihWas = () => { const o = (n, l) => l.length ? `<optgroup label="${n}">${l.sort(SORT.name[1]).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : ''; return `<label>Was?<select name="was" id="lwas">${o('Waffen', waffen())}${o('Waffenzubehör', ausr('waffe'))}${o('Ausrüstung', [...ausr('koerper'), ...ausr('kzub')])}${o('Technik und Werkzeug', ausr('technik'))}<option value="anderes">Etwas anderes</option><option value="geld">Geld</option></select></label>`; };
-function leihFelder() { const w = $('#lwas'); if (!w) return; $('#lgeld').hidden = w.value !== 'geld'; $('#landers').hidden = w.value !== 'anderes'; }
+const leihWas = () => { const o = (n, l) => l.length ? `<optgroup label="${n}">${l.sort(SORT.name[1]).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : ''; return `<label>Was?<select name="was" id="lwas">${o('Waffen', waffen())}${o('Waffenzubehör', ausr('waffe'))}${o('Ausrüstung', [...ausr('koerper'), ...ausr('kzub')])}${o('Technik und Werkzeug', ausr('technik'))}<option value="anderes">Etwas anderes</option></select></label>`; };
+function leihFelder() { const w = $('#lwas'); if (!w) return; $('#landers').hidden = w.value !== 'anderes'; }
 function verliehenView() {
   const x = db.verliehen.find(x => x.id === leihId), bild = x => { const y = leihTeil(x), f = y && (y.fotos || [])[0]; return f ? `<img class="wbild" src="${esc(f)}" alt="">` : `<div class="wbild">${ico(!x.was ? 'leihe' : y && y.art === 'waffe' ? 'airsoft' : y && y.bereich === 'waffe' ? 'zub' : 'ausr')}</div>`; };
   if (x) {
@@ -540,9 +540,9 @@ function verliehenView() {
     ${x.zurueck.length ? '<h2>Bisher zurück</h2>' + x.zurueck.map(z => `<div class="row"><div class="grow">${esc(datum(z.datum))}</div><b class="plus">${euro(z.cent)}</b><button class="del" data-act="l-zweg" data-id="${esc(z.id)}" aria-label="Löschen">×</button></div>`).join('') : ''}${ende}`;
   }
   const z = x => `<button class="item w" data-act="l-zeig" data-id="${esc(x.id)}">${bild(x)}<span>${esc(x.was || x.name)}<small>${x.was ? esc(x.name) + ' · ' : ''}${leihInfo(x)}</small></span>${x.was ? '' : `<b>${euro(offen(x) || x.cent)}</b>`}</button>`;
-  const auf = db.verliehen.filter(leihOffen).sort((a, b) => (a.bis || '9').localeCompare(b.bis || '9') || a.datum.localeCompare(b.datum)), zu = db.verliehen.filter(x => !leihOffen(x)), geld = summe(auf.filter(x => !x.was).map(offen));
-  return `<h1>Verliehen</h1>${geld ? `<div class="held nach"><p>Geld, das du noch bekommst</p><div class="sum">${euro(geld)}</div></div>` : ''}
-    <details class="haupt" ${auf.length ? '' : 'open'}><summary>+ Verliehenes eintragen</summary><form data-form="leihe">${leihWas()}<label id="landers" hidden>Beschreibung<input name="anderes" placeholder="z. B. Ladegerät" maxlength="80"></label><label id="lgeld" hidden>Betrag<input name="betrag" inputmode="decimal" placeholder="z. B. 50"></label><input name="name" placeholder="An wen?" required maxlength="60">
+  const auf = db.verliehen.filter(leihOffen).sort((a, b) => (a.bis || '9').localeCompare(b.bis || '9') || a.datum.localeCompare(b.datum)), zu = db.verliehen.filter(x => !leihOffen(x));
+  return `<h1>Verliehen</h1>${db.verliehen.some(x => !x.was) ? `<div class="hinweis"><b>Geld steht in der Nick-App</b><p>${anz(db.verliehen.filter(x => !x.was).length, 'Geld-Eintrag ist', 'Geld-Einträge sind')} beim Umzug mitgekommen. Verliehenes Geld führst du weiter in der Nick-App unter Finanzen.</p><button class="btn" data-act="l-geldweg">Hier entfernen</button></div>` : ''}
+    <details class="haupt" ${auf.length ? '' : 'open'}><summary>+ Verliehenes eintragen</summary><form data-form="leihe">${leihWas()}<label id="landers" hidden>Beschreibung<input name="anderes" placeholder="z. B. Ladegerät" maxlength="80"></label><input name="name" placeholder="An wen?" required maxlength="60">
     <input name="notiz" placeholder="Notiz (optional)" maxlength="100"><label>Verliehen am<input name="datum" type="date" value="${heute()}" required></label><label>Zurück bis (optional)<input name="bis" type="date"></label><button class="btn">Speichern</button></form></details><h2>Offen</h2>${auf.map(z).join('') || '<p>Gerade ist nichts verliehen.</p>'}
     ${zu.length ? '<h2>Erledigt</h2>' + zu.map(z).join('') : ''}`;
 }
@@ -551,6 +551,7 @@ function leihKlick(b) {
   if (a === 'l-liste') leihId = null;
   if (a === 'l-kal') return termin((x.was ? x.was + ' zurück: ' : 'Geld zurück: ') + x.name, x.bis, x.was ? 'Verliehen am ' + datum(x.datum) : 'Noch offen: ' + euro(offen(x)));
   if (a === 'l-zeig') { leihId = b.dataset.id; seite = 'verliehen'; }
+  if (a === 'l-geldweg') { if (!confirm('Die Geld-Einträge nur hier in der Kammer entfernen? In der Nick-App bleiben sie stehen.')) return; db.verliehen = db.verliehen.filter(y => y.was); leihId = null; save(); }
   if (a === 'l-da') { x.da = heute(); save(); }
   if (a === 'l-doch') { x.da = ''; save(); }
   if (a === 'l-zweg') { if (!confirm('Rückzahlung löschen?')) return; x.zurueck = x.zurueck.filter(z => z.id !== b.dataset.id); save(); }
@@ -573,7 +574,7 @@ document.addEventListener('change', e => { if (e.target.id === 'lwas') leihFelde
 
 // ---- Umzug aus der Nick-App: liest deren Backup, übernimmt nur Airsoft und verschlüsselt es mit einem neuen Schlüssel ----
 let umz = null;
-const UMZ = ['airsoft', 'verliehen', 'wSort', 'eKat', 'uebernommen', 'kWeg', 'kName', 'fiktiv', 'holoM'];
+const UMZ = ['airsoft', 'wSort', 'eKat', 'uebernommen', 'kWeg', 'kName', 'fiktiv', 'holoM'];
 const gesamtWert = () => summe(waffen().map(wModifiziert)) + summe([...ausr('koerper'), ...ausr('kzub'), ...ausr('technik')].map(ePreis)) + summe(ausr('waffe').map(x => (freiWert(x) + offenN(x)) * eStueck(x)));
 function umzugLesen(neu) {
   const l = neu.tresor;
@@ -601,8 +602,10 @@ async function umzugSubmit(form, f) {
     for (const x of U.l) if (!FEST.includes(x.id)) { const y = await auf(alt, x); if (y.art === 'waffe' || y.art === 'ausr') raus.push({ ...y, id: x.id }); else rest++; }
     const app = U.l.find(x => x.id === 'app'), ad = app ? await auf(alt, app) : {}, neu = { ...leer() };
     for (const k of UMZ) if (ad[k] !== undefined) neu[k] = ad[k];
+    // Verliehene Waffen und Teile stehen nur hier, die bleiben bei einem erneuten Umzug erhalten
+    neu.verliehen = db.verliehen.filter(x => x.was);
     for (const k of ['hgrund', 'hlogo']) { const x = U.l.find(x => x.id === k); if (x) try { extra.push([k, await auf(alt, x)]); } catch (e) {} }
-    neu.umzug = { am: heute(), stand: U.datum, waffen: raus.filter(x => x.art === 'waffe').length, artikel: raus.filter(x => x.art === 'ausr').length, fotos: summe(raus.map(x => (x.fotos || []).length)), pack: neu.airsoft.length, leih: neu.verliehen.length, rest };
+    neu.umzug = { am: heute(), stand: U.datum, waffen: raus.filter(x => x.art === 'waffe').length, artikel: raus.filter(x => x.art === 'ausr').length, fotos: summe(raus.map(x => (x.fotos || []).length)), pack: neu.airsoft.length, rest };
     const roh = zufall(32).buffer, key = await aesKey(roh), meta = await metaNeu(f.pw, roh), saetze = [meta];
     for (const { id: i, ...y } of raus) saetze.push({ id: i, ...await zu(key, y) });
     for (const [k, y] of extra) saetze.push({ id: k, ...await zu(key, y) });
@@ -616,7 +619,7 @@ async function umzugSubmit(form, f) {
   } catch (e) { alert('Der Umzug hat nicht geklappt. Es wurde nichts verändert. (' + (e.name || '') + ')'); }
   finally { knopf.disabled = false; knopf.textContent = 'Airsoft-Daten übernehmen'; }
 }
-const umzugKarte = () => { const u = db.umzug; return !u || u.ok ? '' : `<div class="hinweis"><b>Umzug geschafft</b><p>Vergleich Waffen und Gesamtwert bitte mit der Airsoft-Seite in der Nick-App:</p><div class="teile"><div>Waffen<b>${u.waffen}</b></div><div>Artikel<b>${u.artikel}</b></div><div>Fotos<b>${u.fotos}</b></div><div>Packliste<b>${u.pack}</b></div><div>Verliehen<b>${u.leih}</b></div><div>Gesamtwert<b>${euro(u.wert)}</b></div></div><p>Finanzen und Persönliches sind nicht mitgekommen.</p><button class="btn" data-act="u-ok">Stimmt, Hinweis ausblenden</button></div>`; };
+const umzugKarte = () => { const u = db.umzug; return !u || u.ok ? '' : `<div class="hinweis"><b>Umzug geschafft</b><p>Vergleich Waffen und Gesamtwert bitte mit der Airsoft-Seite in der Nick-App:</p><div class="teile"><div>Waffen<b>${u.waffen}</b></div><div>Artikel<b>${u.artikel}</b></div><div>Fotos<b>${u.fotos}</b></div><div>Packliste<b>${u.pack}</b></div><div>Gesamtwert<b>${euro(u.wert)}</b></div></div><p>Finanzen und Persönliches sind nicht mitgekommen.</p><button class="btn" data-act="u-ok">Stimmt, Hinweis ausblenden</button></div>`; };
 function umzugKlick(b) {
   if (b.dataset.act === 'u-ok') { db.umzug.ok = true; save(); }
   if (b.dataset.act === 'u-ab') { umz = null; if (tresor.key) seite = 'mehr'; }
