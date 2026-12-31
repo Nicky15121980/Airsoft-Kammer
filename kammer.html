@@ -266,7 +266,6 @@ const ICON = {
   airsoft: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v5M12 17v5M2 12h5M17 12h5',
   finanzen: 'M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11v3M20 11h-4a2.500 2.500 0 0 0 0 5h4',
   tresor: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.500 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.500 16c.5-1.500 5.500-1.500 6 0M15 10h3M15 14h3',
-  leihe: 'M4 8h14l-3.500-3.500M20 16H6l3.500 3.500',
   mehr: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
   ausr: 'M8 3v4L5 9v11h14V9l-3-2V3M8 3c0 5 8 5 8 0M9 13h6v4H9z',
   technik: 'M14.500 4.500a4.600 4.600 0 0 0-5.700 6L3.500 15.800l4.700 4.700 5.300-5.300a4.600 4.600 0 0 0 6-5.700l-2.900 2.900-3.300-1.400-1.400-3.300z', verbrauch: 'M10 3h4v3.500l2 2.500v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-2.500zM8 13h8',
@@ -317,7 +316,7 @@ async function zu(key, obj) {
   return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)))) };
 }
 const auf = async (key, x) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(x.iv) }, key, unb64(x.data))));
-function sperren() { Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); leihId = null; umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
+function sperren() { Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
 async function metaLaden() {
   tresor.meta = await store('readonly', s => s.get('meta')) || null;
   tresor.fid = await store('readonly', s => s.get('faceid')) || null;
@@ -518,60 +517,6 @@ document.addEventListener('visibilitychange', () => {
   else if (tresor.key && Date.now() - versteckt > 180000) { sperren(); render(); }
 });
 
-// ---- Verliehen: Waffen, Teile und Geld ----
-let leihId = null;
-const leihOffen = x => x.was ? !x.da : offen(x) > 0;
-const offen = x => x.cent - x.zurueck.reduce((s, z) => s + z.cent, 0);
-
-const leihTeil = x => tresor.liste.find(y => y.id === x.teil);
-const leihInfo = x => leihOffen(x) ? (x.bis ? (x.bis < heute() ? '<span class="minus">Überfällig seit ' : '<span>Zurück bis ') + esc(datum(x.bis)) + '</span>' : 'Seit ' + esc(datum(x.datum))) + (!x.was && x.zurueck.length ? ' · von ' + euro(x.cent) : '') : x.was ? 'Zurück seit ' + esc(datum(x.da)) : 'Zurückgezahlt';
-// Hinweis auf der Karte einer Waffe oder eines Teils
-const leihHinweis = i => db.verliehen.filter(x => x.teil === i && leihOffen(x)).map(x => `<div class="hinweis"><b>Verliehen an ${esc(x.name)}</b><p>${leihInfo(x)}</p><button class="btn" data-act="l-zeig" data-id="${esc(x.id)}">Ansehen</button></div>`).join('');
-const leihWas = () => { const o = (n, l) => l.length ? `<optgroup label="${n}">${l.sort(SORT.name[1]).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : ''; return `<label>Was?<select name="was" id="lwas">${o('Waffen', waffen())}${o('Waffenzubehör', ausr('waffe'))}${o('Ausrüstung', [...ausr('koerper'), ...ausr('kzub')])}${o('Technik und Werkzeug', ausr('technik'))}<option value="anderes">Etwas anderes</option></select></label>`; };
-function leihFelder() { const w = $('#lwas'); if (!w) return; $('#landers').hidden = w.value !== 'anderes'; }
-function verliehenView() {
-  const x = db.verliehen.find(x => x.id === leihId), bild = x => { const y = leihTeil(x), f = y && (y.fotos || [])[0]; return f ? `<img class="wbild" src="${esc(f)}" alt="">` : `<div class="wbild">${ico(!x.was ? 'leihe' : y && y.art === 'waffe' ? 'airsoft' : y && y.bereich === 'waffe' ? 'zub' : 'ausr')}</div>`; };
-  if (x) {
-    const kopf = `${pfad('l-liste', 'Verliehen')}<h1>${esc(x.was || x.name)}</h1>`, rest = `${x.bis ? `<div class="feld"><small>Zurück bis</small>${esc(datum(x.bis))}</div>` : ''}${x.notiz ? `<div class="feld"><small>Notiz</small>${esc(x.notiz)}</div>` : ''}`, ende = `${leihOffen(x) && x.bis ? '<button class="btn alt" data-act="l-kal">Rückgabetermin in den Kalender</button>' : ''}<button class="btn alt weg" data-act="l-weg">Eintrag löschen</button>`;
-    if (x.was) { const y = leihTeil(x), f = y && (y.fotos || [])[0]; return `${kopf}${f ? `<div class="fotos"><img src="${esc(f)}" data-voll="0" alt="Foto"></div>` : ''}<div class="feld"><small>${x.da ? 'War verliehen an' : 'Verliehen an'}</small>${esc(x.name)}</div><div class="feld"><small>Verliehen am</small>${esc(datum(x.datum))}</div>${rest}${x.da ? `<div class="feld"><small>Zurück am</small>${esc(datum(x.da))}</div><button class="btn alt" data-act="l-doch">Doch noch verliehen</button>` : '<button class="btn" data-act="l-da">Zurückbekommen</button>'}${ende}`; }
-    return `${kopf}<div class="held"><p>Noch offen</p><div class="sum">${euro(offen(x))}</div></div>
-    <div class="feld"><small>Verliehen am ${esc(datum(x.datum))}</small>${euro(x.cent)}</div>${rest}
-    ${offen(x) ? `<h2>Rückzahlung</h2><form data-form="rueck"><input name="betrag" aria-label="Betrag" inputmode="decimal" value="${(offen(x) / 100).toFixed(2).replace('.', ',')}" required><input name="datum" aria-label="Datum" type="date" value="${heute()}" required><button class="btn">Rückzahlung speichern</button></form>` : ''}
-    ${x.zurueck.length ? '<h2>Bisher zurück</h2>' + x.zurueck.map(z => `<div class="row"><div class="grow">${esc(datum(z.datum))}</div><b class="plus">${euro(z.cent)}</b><button class="del" data-act="l-zweg" data-id="${esc(z.id)}" aria-label="Löschen">×</button></div>`).join('') : ''}${ende}`;
-  }
-  const z = x => `<button class="item w" data-act="l-zeig" data-id="${esc(x.id)}">${bild(x)}<span>${esc(x.was || x.name)}<small>${x.was ? esc(x.name) + ' · ' : ''}${leihInfo(x)}</small></span>${x.was ? '' : `<b>${euro(offen(x) || x.cent)}</b>`}</button>`;
-  const auf = db.verliehen.filter(leihOffen).sort((a, b) => (a.bis || '9').localeCompare(b.bis || '9') || a.datum.localeCompare(b.datum)), zu = db.verliehen.filter(x => !leihOffen(x));
-  return `<h1>Verliehen</h1>${db.verliehen.some(x => !x.was) ? `<div class="hinweis"><b>Geld steht in der Nick-App</b><p>${anz(db.verliehen.filter(x => !x.was).length, 'Geld-Eintrag ist', 'Geld-Einträge sind')} beim Umzug mitgekommen. Verliehenes Geld führst du weiter in der Nick-App unter Finanzen.</p><button class="btn" data-act="l-geldweg">Hier entfernen</button></div>` : ''}
-    <details class="haupt" ${auf.length ? '' : 'open'}><summary>+ Verliehenes eintragen</summary><form data-form="leihe">${leihWas()}<label id="landers" hidden>Beschreibung<input name="anderes" placeholder="z. B. Ladegerät" maxlength="80"></label><input name="name" placeholder="An wen?" required maxlength="60">
-    <input name="notiz" placeholder="Notiz (optional)" maxlength="100"><label>Verliehen am<input name="datum" type="date" value="${heute()}" required></label><label>Zurück bis (optional)<input name="bis" type="date"></label><button class="btn">Speichern</button></form></details><h2>Offen</h2>${auf.map(z).join('') || '<p>Gerade ist nichts verliehen.</p>'}
-    ${zu.length ? '<h2>Erledigt</h2>' + zu.map(z).join('') : ''}`;
-}
-function leihKlick(b) {
-  const a = b.dataset.act, x = db.verliehen.find(x => x.id === leihId);
-  if (a === 'l-liste') leihId = null;
-  if (a === 'l-kal') return termin((x.was ? x.was + ' zurück: ' : 'Geld zurück: ') + x.name, x.bis, x.was ? 'Verliehen am ' + datum(x.datum) : 'Noch offen: ' + euro(offen(x)));
-  if (a === 'l-zeig') { leihId = b.dataset.id; seite = 'verliehen'; }
-  if (a === 'l-geldweg') { if (!confirm('Die Geld-Einträge nur hier in der Kammer entfernen? In der Nick-App bleiben sie stehen.')) return; db.verliehen = db.verliehen.filter(y => y.was); leihId = null; save(); }
-  if (a === 'l-da') { x.da = heute(); save(); }
-  if (a === 'l-doch') { x.da = ''; save(); }
-  if (a === 'l-zweg') { if (!confirm('Rückzahlung löschen?')) return; x.zurueck = x.zurueck.filter(z => z.id !== b.dataset.id); save(); }
-  if (a === 'l-weg') { if (!confirm(x.was ? 'Eintrag löschen? Waffe oder Teil bleibt im Bestand.' : 'Eintrag mit allen Rückzahlungen löschen?')) return; db.verliehen = db.verliehen.filter(y => y !== x); leihId = null; save(); }
-  render(); if (a !== 'l-zweg') scrollTo(0, 0);
-}
-function leihSubmit(art, f) {
-  const x = db.verliehen.find(x => x.id === leihId), geld = art === 'rueck' || f.was === 'geld', cent = geld ? parseBetrag(f.betrag) : 0;
-  if (geld && !cent) return alert('Bitte einen gültigen Betrag eingeben, z. B. 24,90');
-  if (art === 'leihe') {
-    const name = f.name.trim(), y = tresor.liste.find(y => y.id === f.was), was = geld ? '' : y ? y.name : (f.anderes || '').trim();
-    if (!name) return;
-    if (!geld && !was) return alert('Bitte beschreib kurz, was du verliehen hast.');
-    if (y && db.verliehen.some(z => z.teil === y.id && leihOffen(z)) && !confirm('„' + y.name + '“ ist schon als verliehen eingetragen. Trotzdem noch einmal eintragen?')) return;
-    db.verliehen.push({ id: id(), name, cent, datum: f.datum, bis: f.bis, notiz: f.notiz.trim(), zurueck: [], ...(geld ? {} : { was, teil: y ? y.id : '', da: '' }) });
-  } else { if (cent > offen(x)) return alert('Das ist mehr, als noch offen ist (' + euro(offen(x)) + ').'); x.zurueck.push({ id: id(), cent, datum: f.datum }); }
-  save(); render(); scrollTo(0, 0);
-}
-document.addEventListener('change', e => { if (e.target.id === 'lwas') leihFelder(); });
-
 // ---- Umzug aus der Nick-App: liest deren Backup, übernimmt nur Airsoft und verschlüsselt es mit einem neuen Schlüssel ----
 let umz = null;
 const UMZ = ['airsoft', 'wSort', 'eKat', 'uebernommen', 'kWeg', 'kName', 'fiktiv', 'holoM'];
@@ -602,7 +547,7 @@ async function umzugSubmit(form, f) {
     for (const x of U.l) if (!FEST.includes(x.id)) { const y = await auf(alt, x); if (y.art === 'waffe' || y.art === 'ausr') raus.push({ ...y, id: x.id }); else rest++; }
     const app = U.l.find(x => x.id === 'app'), ad = app ? await auf(alt, app) : {}, neu = { ...leer() };
     for (const k of UMZ) if (ad[k] !== undefined) neu[k] = ad[k];
-    // Verliehene Waffen und Teile stehen nur hier, die bleiben bei einem erneuten Umzug erhalten
+    // Früher hier eingetragenes Verliehenes: wird nicht mehr angezeigt, geht aber auch nicht verloren
     neu.verliehen = db.verliehen.filter(x => x.was);
     for (const k of ['hgrund', 'hlogo']) { const x = U.l.find(x => x.id === k); if (x) try { extra.push([k, await auf(alt, x)]); } catch (e) {} }
     neu.umzug = { am: heute(), stand: U.datum, waffen: raus.filter(x => x.art === 'waffe').length, artikel: raus.filter(x => x.art === 'ausr').length, fotos: summe(raus.map(x => (x.fotos || []).length)), pack: neu.airsoft.length, rest };
@@ -785,7 +730,7 @@ function airsoftView() {
   const x = airTab === 'detail' && waffen().find(x => x.id === wId);
   if (x) return `${pfad('w-liste', 'Waffen')}<h1>${esc(x.name)}</h1>
     <div class="fotos">${x.fotos.map((f, i) => `<img src="${esc(f)}" data-voll="${i}" alt="Foto ${i + 1}">`).join('')}</div>
-    ${leihHinweis(x.id)}${techView(x)}<div class="held nach"><p>Modifizierte Waffe gesamt</p><div class="sum">${euro(wModifiziert(x))}</div>${zeilen(aufteilung(x))}</div>
+    ${techView(x)}<div class="held nach"><p>Modifizierte Waffe gesamt</p><div class="sum">${euro(wModifiziert(x))}</div>${zeilen(aufteilung(x))}</div>
     <div class="feld"><small>Typ</small>${esc(wTyp(x))}</div>
     ${x.datum ? `<div class="feld"><small>Gekauft am</small>${esc(datum(x.datum))}</div>` : ''}
     <div class="feld"><small>Kaufpreis</small>${x.cent ? euro(x.cent) : 'Nicht eingetragen'}</div>
@@ -1165,7 +1110,7 @@ function ausrView() {
     const von = eVon && basis(eVon), haupt = x.bereich === 'koerper';
     return `${von ? pfad('e-vonwaffe', esc(von.name)) : pfad('e-liste', BTITEL[x.bereich])}<h1>${esc(x.name)}</h1>
       <div class="fotos">${x.fotos.map((f, i) => `<img src="${esc(f)}" data-voll="${i}" alt="Foto ${i + 1}">`).join('')}</div>
-      ${leihHinweis(x.id)}${haupt && komplett(x) ? `<div class="held"><p>Komplett mit Zubehör</p><div class="sum">${euro(komplett(x))}</div><p class="nach">${esc(x.name)} allein: <b>${euro(ePreis(x))}</b></p></div>` : ''}<div class="row"><div class="grow">Menge${!haupt && standText(x) && !montN(x) && !istFest(x) ? `<small>${standText(x)}</small>` : ''}${!haupt && montN(x) && !istFest(x) ? `<small>${frei(x)} frei</small>` : ''}</div>${stepper(x.anzahl, 'e-mminus', 'e-mplus', x.id, x.anzahl > montN(x), x.anzahl < 999)}</div><label class="sort">Kategorie<select id="ekat">${katAlle(x.bereich, x.typ)}</select></label>${istFest(x) ? `<h2>Gehört zu</h2>${umZeilen(x) || '<p>Trag zuerst eine Menge ein.</p>'}<div class="nach"></div>` : x.bereich === 'waffe' || x.bereich === 'kzub' ? feld('Montiert an', esc(montText(x)) || 'Gerade nirgends') : ''}${feld('Gekauft am', x.datum && esc(datum(x.datum)))}${feld(x.serie ? 'Wert' : 'Preis pro Stück', x.serie ? 'Serienteil, im Waffenpreis enthalten' : eStueck(x) ? euro(eStueck(x)) : '')}${feld('Preis insgesamt', ePreis(x) && x.anzahl > 1 ? euro(ePreis(x)) : '')}${feld('Notiz', esc(x.text))}
+      ${haupt && komplett(x) ? `<div class="held"><p>Komplett mit Zubehör</p><div class="sum">${euro(komplett(x))}</div><p class="nach">${esc(x.name)} allein: <b>${euro(ePreis(x))}</b></p></div>` : ''}<div class="row"><div class="grow">Menge${!haupt && standText(x) && !montN(x) && !istFest(x) ? `<small>${standText(x)}</small>` : ''}${!haupt && montN(x) && !istFest(x) ? `<small>${frei(x)} frei</small>` : ''}</div>${stepper(x.anzahl, 'e-mminus', 'e-mplus', x.id, x.anzahl > montN(x), x.anzahl < 999)}</div><label class="sort">Kategorie<select id="ekat">${katAlle(x.bereich, x.typ)}</select></label>${istFest(x) ? `<h2>Gehört zu</h2>${umZeilen(x) || '<p>Trag zuerst eine Menge ein.</p>'}<div class="nach"></div>` : x.bereich === 'waffe' || x.bereich === 'kzub' ? feld('Montiert an', esc(montText(x)) || 'Gerade nirgends') : ''}${feld('Gekauft am', x.datum && esc(datum(x.datum)))}${feld(x.serie ? 'Wert' : 'Preis pro Stück', x.serie ? 'Serienteil, im Waffenpreis enthalten' : eStueck(x) ? euro(eStueck(x)) : '')}${feld('Preis insgesamt', ePreis(x) && x.anzahl > 1 ? euro(ePreis(x)) : '')}${feld('Notiz', esc(x.text))}
       ${haupt ? montListe(x, '') + '<button class="btn" data-act="e-basis">+ Zubehör</button>' : ''}<button class="btn ${haupt ? 'alt' : ''}" data-act="e-pack">Auf die Packliste</button><button class="btn alt" data-act="e-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="e-weg">Löschen</button>`;
   }
   const l = ausr(eBereich).sort(SORT.name[1]);
@@ -1724,7 +1669,12 @@ const tz = (() => {
   const holster = foto(1066, 326, () => { fr(935, 230, 1198, 326, 4, 'hell', 'a'); fr(930, 330, 1195, 360, 2, 'dunkel'); zahn(932, 1196, 356, 20, 58, .7); fl([[940, 240], [1194, 240]], 'f'); inb([1012, 308, 13], [1140, 308, 13]); }, .19);
   // Holster-Adapter der SSP2 nach Produktbild: Platte auf den fünf Löchern, unten vorne die Führung fürs Holster
   const lochplatte = foto(1040, 258, () => { fo([[888, 250], [900, 241], [1206, 241], [1258, 296], [1258, 326], [1066, 326], [1012, 279], [902, 279], [888, 270]], 4, 'hell', 'a'); [915, 978, 1040, 1103, 1165].forEach(x => { fk(x, 259, 15, 'dunkel', 'b'); fi(x, 259, 9); }); fl([[1020, 276], [1070, 312], [1252, 312]]); fo([[1048, 324], [1062, 312], [1262, 312], [1270, 322], [1270, 360], [1262, 370], [1062, 370], [1048, 358]], 5, 'rund', 'a'); fl([[1062, 314], [1062, 368]]); fl([[1062, 326], [1268, 326]], 'f'); }, .19);
-  const dotForm = () => { fo([[590, 128], [650, 124], [700, 105], [728, 70, 14], [745, 56, 12], [780, 56, 10], [795, 85], [798, 170], [588, 170]], 5, 'flach', 'a'); fl([[706, 106], [710, 168]], 'b'); fl([[590, 160], [796, 160]]); inb([722, 150, 9], [780, 141, 9]); fk(624, 145, 16, 'hell'); fk(624, 145, 6, 'k', 'm'); fl([[738, 64], [784, 64]], 'f'); };
+  const dotForm = () => {
+    kf([[588, 170, 0], [588, 126], [593, 125], [648, 125], [685, 117], [707, 104], [722, 86], [730, 67], [739, 59], [758, 55], [775, 57], [785, 65], [790, 84], [795, 110], [797, 140], [798, 170, 0]], 'flach', 'a');
+    kf([[729, 70], [739, 59], [758, 55], [775, 57], [785, 65], [787, 74, 0], [758, 67]], 'hell', 'm'); fl([[705, 107], [705, 169]], 'b'); fl([[710, 103], [710, 169]], 'f'); fl([[590, 164], [796, 164]], 'f');
+    fk(625, 146, 8, 'silber', 'b'); je(8, i => { const c = Math.cos(i * Math.PI / 4), s = Math.sin(i * Math.PI / 4); fl([[625 + c * 12, 146 + s * 12], [625 + c * 17, 146 + s * 17]]); }); kl([[611, 133], [606, 146], [610, 158]]);
+    fr(653, 153, 701, 165, 1, 'dunkel', 'm'); [[723, 152], [780, 142]].forEach(q => { fk(...q, 8, 'dunkel', 'b'); fk(...q, 5.5, 'hell', 'm'); fl([[q[0] - 3, q[1]], [q[0] + 3, q[1]]]); fl([[q[0], q[1] - 3], [q[0], q[1] + 3]]); });
+  };
   const NW = {};
   NW.ssp1 = hicapa(1465, 200, .19, {
     lauf: [650, 128, 1464, 200], mag: [[330, 330], [520, 330], [380, 940], [150, 900]],
@@ -2599,6 +2549,7 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
     return zubehoer(m, slot, n);
   };
   const zubehoer = (m, slot, n) => {
+    if (slot === 'sight' && (m.basis || m) === M.ssp5 && /red ?-?dot|reflex|\brmr/i.test(n) && !/zielfern|scope|lpvo|c[- ]?more/i.test(n)) return m.z.sight(n);
     const nf = (NEU[slot] || []).find(([r]) => r.test(n)); if (nf) return nf[1];
     const mm = slot === 'rail' && m.teile.some(t => t.slot === 'hand') && (n.match(/picatinny rail (\d+) ?mm/i) || [])[1];
     if (mm) { const v = [m.a.bipod[0] - m.a.rail[0], m.a.bipod[1] - m.a.rail[1]], c = /cover|abdeck/i.test(n) && m.z && m.z.rail && m.z.rail(n); return () => { if (c) c(); o += `<g transform="translate(${v[0]} ${v[1]})">`; kurzschiene(+mm)(); o += '</g>'; }; }
@@ -2857,11 +2808,10 @@ function holoKlick(b) {
 
 const seiten = {
   ...module,
-  verliehen: { name: 'Verliehen', view: verliehenView },
   mehr: { name: 'Mehr', view: mehrView },
   umzug: { name: 'Umzug', view: () => umzugView() }
 };
-const NAV = [['airsoft', 'start', 'Start'], ['waffen', 'airsoft', 'Waffen'], ['lager', 'zub', 'Zubehör'], ['verliehen', 'leihe', 'Verliehen'], ['mehr', 'mehr', 'Mehr']];
+const NAV = [['airsoft', 'start', 'Start'], ['waffen', 'airsoft', 'Waffen'], ['lager', 'zub', 'Zubehör'], ['mehr', 'mehr', 'Mehr']];
 const navAn = () => seite !== 'airsoft' ? (seite === 'umzug' ? 'mehr' : seite) : ['liste', 'detail', 'form'].includes(airTab) || (airTab === 'umbau' && umbauBereich === 'waffe') ? 'waffen' : airTab.startsWith('ausr') && eBereich === 'waffe' ? 'lager' : 'airsoft';
 let seite = 'airsoft';
 function render() {
@@ -2869,7 +2819,7 @@ function render() {
   if (!tresor.key) { H = null; $('#main').innerHTML = sperrView(); beschriften(); $('#nav').innerHTML = ''; $('#nav').hidden = true; return; }
   $('#nav').hidden = false;
   const rollt = [...document.querySelectorAll('.spalte')].map(e => e.scrollTop);
-  $('#main').innerHTML = seiten[seite].view(); beschriften(); leihFelder();
+  $('#main').innerHTML = seiten[seite].view(); beschriften();
   document.querySelectorAll('.spalte').forEach((e, i) => { e.scrollTop = rollt[i] || 0; });
   if ($('#holo')) holoStart(); else H = null;
   const an = navAn();
@@ -2900,7 +2850,6 @@ document.addEventListener('click', e => {
   if (e.target.dataset.voll) { const v = document.createElement('div'); v.id = 'voll'; v.innerHTML = `<img src="${e.target.src}" alt="Vollbild">`; document.body.append(v); return; }
   const b = e.target.closest('button'); if (!b) return;
   if ((b.dataset.act || '').startsWith('t-')) return tresorKlick(b);
-  if ((b.dataset.act || '').startsWith('l-')) return leihKlick(b);
   if ((b.dataset.act || '').startsWith('w-')) return waffeKlick(b);
   if ((b.dataset.act || '').startsWith('e-')) return ausrKlick(b);
   if ((b.dataset.act || '').startsWith('i-')) return importKlick(b);
@@ -2925,7 +2874,7 @@ document.addEventListener('click', e => {
   if ((b.dataset.act || '').startsWith('d-')) { farbe = document.documentElement.dataset.farbe = b.dataset.act.slice(2); try { localStorage.setItem('kammer-farbe', farbe); } catch (e) {} return render(); }
   if ((b.dataset.act || '').startsWith('u-')) return umzugKlick(b);
   if (b.dataset.act === 'b-kal') { const m = mAus(mNr(jetzt()) + 1); return termin('Airsoft Kammer: Backup machen', m + '-01', 'In der Airsoft Kammer auf Mehr und dann auf Backup sichern tippen.', 'FREQ=MONTHLY;BYMONTHDAY=1'); }
-  if (b.dataset.go) { const z = { waffen: 'liste', lager: 'ausr' }[b.dataset.go]; seite = z ? 'airsoft' : b.dataset.go; leihId = null; umz = null; airZurueck(); if (z) airTab = z; if (z === 'ausr') eBereich = 'waffe'; Object.assign(tresor, { ansicht: 'liste', id: null, entwurf: null }); render(); scrollTo(0, 0); }
+  if (b.dataset.go) { const z = { waffen: 'liste', lager: 'ausr' }[b.dataset.go]; seite = z ? 'airsoft' : b.dataset.go; umz = null; airZurueck(); if (z) airTab = z; if (z === 'ausr') eBereich = 'waffe'; Object.assign(tresor, { ansicht: 'liste', id: null, entwurf: null }); render(); scrollTo(0, 0); }
   if (b.dataset.del && confirm('Eintrag löschen?')) { const [m, i] = b.dataset.del.split(':'); db[m] = db[m].filter(x => x.id !== i); save(); render(); }
   if (b.dataset.act === 'reset') { db.airsoft.forEach(x => x.ok = false); save(); render(); }
   if (b.dataset.act === 'export') exportieren();
@@ -3013,7 +2962,6 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
   if (e.target.dataset.form.startsWith('t-')) return tresorSubmit(e.target, f);
-  if (['leihe', 'rueck'].includes(e.target.dataset.form)) return leihSubmit(e.target.dataset.form, f);
   if (e.target.dataset.form.startsWith('w-')) return waffeSubmit(e.target, f);
   if (e.target.dataset.form.startsWith('i-')) return importSubmit(e.target, f);
   if (['e-ueber', 'e-schieb'].includes(e.target.dataset.form)) return sammelSubmit(e.target, f);
