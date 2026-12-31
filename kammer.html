@@ -251,6 +251,21 @@ body.login main>p,body.login main>form>label{color:var(--text)}
 #pwpop .pwfeld{position:relative;display:block}#pwpop input{width:100%;margin:0;padding-right:104px;height:54px}#pwpop .pwsicht{position:absolute;right:6px;top:7px;height:40px;padding:0 12px;border:0;background:none;color:var(--accent);font-size:15px;font-weight:600}
 #pwpop .pwfehler{margin:0;color:var(--minus);font-weight:600}#pwpop .pwfehler:empty{display:none}#pwpop .btn{margin:0}#pwpop .zwei{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 @media (prefers-reduced-motion:no-preference){#pwpop.falsch form{animation:ruck .32s}@keyframes ruck{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}}
+.spielkarte{display:flex;align-items:center;gap:16px;width:100%;margin:0 0 12px;padding:16px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:18px;background:var(--card);color:var(--muted);font-size:15px}.spielkarte .ico{width:30px;height:30px;color:var(--accent)}.spielkarte span{min-width:0;overflow-wrap:anywhere}.spielkarte b{display:block;color:var(--text);font-size:20px;line-height:1.25}.spielkarte small{color:var(--accent);font-size:14px;font-weight:600}
+.spw{margin:0 0 4px;padding:12px 14px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:grid;gap:10px;min-width:0}.spw legend{float:left;padding:0;font-weight:600;font-size:17px;color:var(--text)}.spw select,.spw input{margin:0;width:100%}
+.vittor{color:#f4f5f6;background:linear-gradient(90deg,rgba(13,15,17,.72),rgba(13,15,17,.1)),var(--stahl) 60% 78%/190%;border-color:#6b4a35}.holotor.vittor span{color:#e2e4e7}
+.vitrine{position:fixed;inset:0;z-index:7;overflow:hidden;color:#f4f5f6;background:linear-gradient(rgba(10,11,13,.42),rgba(10,11,13,.30) 55%,rgba(10,11,13,.62)),var(--stahl) center bottom/cover #0d0f11}.laptop main>.vitrine{max-width:none;margin:0}@media (orientation:portrait){.vitrine{background:linear-gradient(rgba(10,11,13,.42),rgba(10,11,13,.30) 55%,rgba(10,11,13,.62)),var(--stahlh) center bottom/cover #0d0f11}}
+#vfunken{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vkopf,.vfuss{position:absolute;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}.vkopf{top:calc(env(safe-area-inset-top) + 12px)}.vfuss{bottom:calc(env(safe-area-inset-bottom) + 16px);justify-content:center}
+.vkopf button,.vfuss button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid #6a717a;border-radius:14px;background:rgba(20,22,25,.78);color:#f4f5f6;font-size:15px;font-weight:600}.vfuss button[aria-pressed=true]{background:#ff8a3d;border-color:#ffb67d;color:#1d0a00}.vfuss button:disabled{opacity:.4}#vzahl{font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+.vbahn{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}.vbahn::-webkit-scrollbar{display:none}
+.vseite{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top) + 74px) 0 calc(env(safe-area-inset-bottom) + 84px)}
+.vbild{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}.vbild::before{content:"";position:absolute;inset:8% 0;background:radial-gradient(closest-side,rgba(8,9,11,.62),transparent)}.vbild svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.vbild img{position:relative;max-width:calc(100% - 32px);max-height:100%;border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6)}.vbild p{position:relative;color:#dfe2e5}
+.vz,.vt{transform-origin:0 0;transform-box:view-box;transition:transform .6s cubic-bezier(.2,.8,.25,1)}
+.vtext{padding:12px 20px 0;text-shadow:0 2px 12px rgba(0,0,0,.9)}.vtext small{color:#ff9d5c;font-size:15px;font-weight:600}.vtext h2{margin:2px 0 12px;font-size:32px;line-height:1.12;letter-spacing:-.02em;overflow-wrap:anywhere}.vwerte{display:flex;flex-wrap:wrap;gap:10px 24px}.vwerte div{font-size:14px;color:#ced2d7}.vwerte b{display:block;font-size:20px;color:#fff}
+@media (min-width:900px){.vtext{padding:12px 6vw 0}.vtext h2{font-size:46px}}@media (max-height:500px){.vseite{padding:12px 0 14px}.vtext{position:absolute;padding-left:max(20px,env(safe-area-inset-left));bottom:14px;max-width:46vw}.vseite{position:relative;grid-template-rows:minmax(0,1fr)}.vtext h2{font-size:24px;margin-bottom:4px}.vwerte b{font-size:16px}.vfuss{justify-content:flex-end}}
+#vkarte{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:rgba(6,7,8,.86)}#vkarte[hidden]{display:none}#vkarte img{min-height:0;max-width:100%;flex:0 1 auto;border-radius:18px;box-shadow:0 20px 60px #000}#vkarte .zwei{flex:none;display:grid;grid-template-columns:1fr 1.5fr;gap:10px;width:100%;max-width:440px}#vkarte .btn{margin:0}
+@media (prefers-reduced-motion:reduce){.vz,.vt{transition:none}}
 </style>
 </head>
 <body>
@@ -258,7 +273,7 @@ body.login main>p,body.login main>form>label{color:var(--text)}
 <nav id="nav"></nav>
 <script>
 const KEY = 'airsoft-kammer';
-const leer = () => ({ airsoft: [], packl: [], packAkt: '', wartung: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, fiktiv: [], klapp: {}, geaendert: true, backup: null });
+const leer = () => ({ airsoft: [], packl: [], packAkt: '', wartung: [], spiele: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, fiktiv: [], klapp: {}, geaendert: true, backup: null });
 let db = leer();
 // Bis zur App-Sperre lagen Airsoft und Finanzen offen im localStorage; oeffnen() übernimmt sie verschlüsselt.
 const altLesen = () => { try { return { ...leer(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return null; } };
@@ -294,6 +309,7 @@ const ICON = {
   ausr: 'M8 3v4L5 9v11h14V9l-3-2V3M8 3c0 5 8 5 8 0M9 13h6v4H9z',
   technik: 'M14.500 4.500a4.600 4.600 0 0 0-5.700 6L3.500 15.800l4.700 4.700 5.300-5.300a4.600 4.600 0 0 0 6-5.700l-2.900 2.900-3.300-1.400-1.400-3.300z', verbrauch: 'M10 3h4v3.500l2 2.500v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-2.500zM8 13h8',
   wart: 'M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.500 3v18M12 8h4M12 12h4', bestand: 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h7M9 17h5',
+  spiel: 'M6 3v18M6 4h12l-3 4 3 4H6',
   zub: 'M3 9.500h4l1.500-2h7l1.500 2h4v5h-4l-1.500 2h-7l-1.500-2H3zM9 16.500V20M15 16.500V20',
   pack: 'M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8'
 };
@@ -341,7 +357,7 @@ async function zu(key, obj) {
   return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)))) };
 }
 const auf = async (key, x) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(x.iv) }, key, unb64(x.data))));
-function sperren() { umbauVor = null; bestPdf = wartE = null; bestLauf++; wartW = wartVon = ''; if (airTab === 'wartform') airTab = 'wart'; Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
+function sperren() { umbauVor = null; spielId = ''; spielE = null; if (vit) { clearInterval(vit.uhr); if (vit.url) URL.revokeObjectURL(vit.url); vit = null; } bestPdf = wartE = null; bestLauf++; wartW = wartVon = ''; if (airTab === 'wartform') airTab = 'wart'; Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
 async function metaLaden() {
   tresor.meta = await store('readonly', s => s.get('meta')) || null;
   tresor.fid = await store('readonly', s => s.get('faceid')) || null;
@@ -593,7 +609,7 @@ async function umzugSubmit(form, f) {
     // Früher hier eingetragenes Verliehenes: wird nicht mehr angezeigt, geht aber auch nicht verloren
     neu.verliehen = db.verliehen.filter(x => x.was);
     // Wartungsbuch und zusätzliche Packlisten gibt es nur in der Kammer, sie überstehen einen erneuten Umzug
-    neu.wartung = db.wartung.filter(x => raus.some(y => y.id === x.waffe)); neu.packl = db.packl;
+    neu.wartung = db.wartung.filter(x => raus.some(y => y.id === x.waffe)); neu.packl = db.packl; neu.spiele = db.spiele.map(x => ({ ...x, waffen: (x.waffen || []).filter(i => raus.some(y => y.id === i)) }));
     for (const k of ['hgrund', 'hlogo']) { const x = U.l.find(x => x.id === k); if (x) try { extra.push([k, await auf(alt, x)]); } catch (e) {} }
     neu.umzug = { am: heute(), stand: U.datum, waffen: raus.filter(x => x.art === 'waffe').length, artikel: raus.filter(x => x.art === 'ausr').length, fotos: summe(raus.map(x => (x.fotos || []).length)), pack: neu.airsoft.length, rest };
     neu.airsoft = [...neu.airsoft, ...db.airsoft.filter(x => db.packl.slice(1).some(p => p.id === x.l))];
@@ -747,17 +763,19 @@ async function ohneFoto(datei) {
 }
 function airsoftView() {
   if (airTab === 'werk' && !istLaptop()) airTab = 'start';
-  if (airTab === 'start') return `<p class="datum">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>Airsoft Kammer</h1>${umzugKarte()}${backupHinweis()}${wartHinweis()}<div class="tiles sechs"><button class="tile" data-act="w-pack">${ico('pack')}<b>${packListen().length > 1 ? 'Packlisten' : 'Packliste'}</b><span>${packInfo()}</span></button><button class="tile" data-act="w-liste">${ico('airsoft')}<b>Waffen</b><span>${wAnzahl()}</span></button>
+  if (airTab === 'start') return `<p class="datum">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>Airsoft Kammer</h1>${umzugKarte()}${backupHinweis()}${wartHinweis()}${spielKarte()}<div class="tiles sechs"><button class="tile" data-act="w-pack">${ico('pack')}<b>${packListen().length > 1 ? 'Packlisten' : 'Packliste'}</b><span>${packInfo()}</span></button><button class="tile" data-act="w-liste">${ico('airsoft')}<b>Waffen</b><span>${wAnzahl()}</span></button>
     <button class="tile" data-act="e-waffe">${ico('zub')}<b>Waffen&shy;zubehör</b><span>${(n => n + (n === 1 ? ' Teil' : ' Teile'))(summe(ausr('waffe').map(x => x.anzahl)))}<br>${offenAlle() ? offenAlle() + ' zuweisen' : summe(ausr('waffe').map(freiWert)) + ' frei'}</span></button>
     <button class="tile" data-act="e-koerper">${ico('ausr')}<b>Ausrüstung</b><span>${(n => n + (n === 1 ? ' Hauptteil' : ' Hauptteile'))(ausr('koerper').length)}<br>${summe(ausr('kzub').map(x => x.anzahl))}× Zubehör</span></button>
     <button class="tile" data-act="e-technik">${ico('technik')}<b>Technik und Werkzeug</b><span>${anz(ausr('technik').length, 'Gerät', 'Geräte')}</span></button>
     <button class="tile" data-act="e-verbrauch">${ico('verbrauch')}<b>Verbrauch</b><span>${ausr('verbrauch').length ? anz(ausr('verbrauch').length, 'Artikel', 'Artikel') : 'BBs und Gas'}</span></button>
     <button class="tile" data-act="n-auf">${ico('wart')}<b>Wartungs&shy;buch</b><span>${wartInfo()}</span></button><button class="tile" data-act="r-auf">${ico('bestand')}<b>Bestands&shy;liste</b><span>Als PDF</span></button></div>
-    ${waffen().length ? '<button class="holotor" data-act="y-auf"><b>Technische Ansicht</b><span>Waffen als Zeichnung ansehen, zerlegen und umbauen</span></button>' : ''}${ausr().length ? '<button class="holotor werktor nurlap" data-act="p-auf"><b>Werkbank</b><span>Teile mit der Maus montieren und sortieren</span></button>' : ''}${waffen().length || ausr().length ? `${wertKarte()}` : ''}${offenAlle() ? `<button class="btn" data-act="e-zu">Magazine zuweisen: ${offenAlle()}</button>` : ''}${ohneBild().length ? `<button class="btn alt" data-act="o-auf">Ohne Bild: ${ohneBild().length}</button>` : ''}<button class="btn alt" data-act="i-auf">Artikel importieren</button>${ausr('waffe').some(montN) ? '<button class="btn alt" data-act="y-abbau">Teile abbauen</button>' : ''}`;
+    ${waffen().length ? '<button class="holotor" data-act="y-auf"><b>Technische Ansicht</b><span>Waffen als Zeichnung ansehen, zerlegen und umbauen</span></button>' : ''}${ausr().length ? '<button class="holotor werktor nurlap" data-act="p-auf"><b>Werkbank</b><span>Teile mit der Maus montieren und sortieren</span></button>' : ''}${waffen().length ? '<button class="holotor vittor" data-act="q-auf"><b>Vitrine</b><span>Deine Waffen im Vollbild zum Durchwischen</span></button>' : ''}${waffen().length || ausr().length ? `${wertKarte()}` : ''}${offenAlle() ? `<button class="btn" data-act="e-zu">Magazine zuweisen: ${offenAlle()}</button>` : ''}${ohneBild().length ? `<button class="btn alt" data-act="o-auf">Ohne Bild: ${ohneBild().length}</button>` : ''}<button class="btn alt" data-act="i-auf">Artikel importieren</button>${ausr('waffe').some(montN) ? '<button class="btn alt" data-act="y-abbau">Teile abbauen</button>' : ''}`;
   if (airTab === 'werk') return werkView();
   if (airTab.startsWith('wart')) return wartView();
   if (airTab === 'bestand') return bestandView();
   if (airTab === 'blatt') return blattView();
+  if (airTab.startsWith('spiel')) return spielView();
+  if (airTab === 'vitrine') return vitrineView();
   if (airTab === 'abbau') return abbauView();
   if (airTab === 'holo') return holoView();
   if (airTab === 'ohne') return ohneView();
@@ -789,7 +807,7 @@ function airsoftView() {
     ${montListe(x, '')}<button class="btn" data-act="e-umbau">+ Zubehör</button>${ausr('waffe').some(y => mont(y)[x.id]) ? `<button class="btn alt" data-act="y-abbau" data-id="${esc(x.id)}">Teile abbauen</button>` : ''}
     ${montListe(x, 'fest')}<button class="btn" data-act="e-fest">+ Magazine und Akkus</button>
     ${x.umbauten.length ? `<h2>Technische Änderungen · ${euro(umbauSumme(x))}</h2>${[...x.umbauten].sort((a, b) => b.datum.localeCompare(a.datum)).map(u => `<div class="row"><div class="grow">${esc(u.text)}<small>${esc(datum(u.datum))}</small></div><b>${euro(u.cent)}</b><button class="del" data-act="w-uweg" data-id="${esc(u.id)}" aria-label="Löschen">×</button></div>`).join('')}<button class="btn alt" data-act="e-ueber">Ins Zubehör übernehmen</button><div class="nach"></div>` : ''}
-    <button class="btn alt" data-act="s-auf" data-id="${esc(x.id)}">Datenblatt als PDF</button>${packWahl()}<button class="btn alt" data-act="k-waffe">Auf die Packliste</button><button class="btn alt" data-act="w-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="w-weg">Löschen</button>`;
+    <button class="btn alt" data-act="q-auf" data-id="${esc(x.id)}">In der Vitrine zeigen</button><button class="btn alt" data-act="s-auf" data-id="${esc(x.id)}">Datenblatt als PDF</button>${packWahl()}<button class="btn alt" data-act="k-waffe">Auf die Packliste</button><button class="btn alt" data-act="w-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="w-weg">Löschen</button>`;
   const alle = waffen(), arten = [...new Set([...WTYPEN, ...alle.map(wTyp)])].map(n => [n, alle.filter(x => wTyp(x) === n).length]).filter(a => a[1]);
   if (!arten.some(a => a[0] === wFilter)) wFilter = '';
   const l = alle.filter(x => !wFilter || wTyp(x) === wFilter).sort((SORT[db.wSort] || SORT.name)[1]);
@@ -820,7 +838,7 @@ async function waffeKlick(b) {
     if (a === 'w-uweg') { if (!confirm('Änderung löschen?')) return; await waffeSpeichern({ ...x, umbauten: x.umbauten.filter(u => u.id !== b.dataset.id) }); return render(); }
     if (a === 'w-weg') {
       if (!confirm('Waffenkarte mit Fotos, Änderungen und Wartungsbuch endgültig löschen? Montiertes Zubehör wird wieder frei.')) return;
-      await store('readwrite', s => s.delete(x.id)); db.wartung = db.wartung.filter(y => y.waffe !== x.id); save(); tresor.liste = tresor.liste.filter(y => y.id !== x.id); airTab = 'liste'; wId = null;
+      await store('readwrite', s => s.delete(x.id)); db.wartung = db.wartung.filter(y => y.waffe !== x.id); db.spiele.forEach(y => { y.waffen = (y.waffen || []).filter(i => i !== x.id); }); save(); tresor.liste = tresor.liste.filter(y => y.id !== x.id); airTab = 'liste'; wId = null;
     }
   } catch (e) { return alert('Das hat nicht geklappt. Es wurde nichts geändert.'); }
   render(); scrollTo(0, 0);
@@ -1360,7 +1378,7 @@ function packKlick(b) {
     const n = packVon(p).length;
     if (!confirm('Packliste „' + p.name + '“' + (n ? ' mit ' + anz(n, 'Eintrag', 'Einträgen') : '') + ' löschen?')) return;
     // Einträge ohne Zuordnung zuerst festschreiben, damit sie nicht in die nächste Liste rutschen
-    const weg = new Set(packVon(p).map(x => x.id)); db.airsoft = db.airsoft.filter(x => !weg.has(x.id)); db.packl = db.packl.filter(q => q.id !== p.id); db.packAkt = ''; save();
+    const weg = new Set(packVon(p).map(x => x.id)); db.airsoft = db.airsoft.filter(x => !weg.has(x.id)); db.packl = db.packl.filter(q => q.id !== p.id); db.spiele.forEach(x => { if (x.pack === p.id) x.pack = ''; }); db.packAkt = ''; save();
   }
   if (a === 'k-waffe') { const w = waffen().find(x => x.id === wId); return aufPackliste([w, ...ausr('waffe').filter(y => istFest(y) && mont(y)[w.id]).map(y => ({ name: y.name, anzahl: mont(y)[w.id] }))]); }
   render(); if (a !== 'k-wahl') scrollTo(0, 0);
@@ -1401,7 +1419,7 @@ const messText = x => [x.joule && x.joule + ' J', x.ms && x.ms + ' m/s', x.bb &&
 const wartText = x => [(x.punkte || []).join(', '), x.art === 'tausch' && (x.alt && x.neu ? x.alt + ' → ' + x.neu : x.neu ? 'Neu: ' + x.neu : x.alt && 'Abgebaut: ' + x.alt), x.art === 'messung' && messText(x), x.druck && x.druck, x.text].filter(Boolean).join(' · ');
 function wartKurz(i) {
   const l = wartZu(i), p = l.find(x => x.art === 'pflege'), m = l.find(x => x.art === 'messung'), d = wartDefekt(i).length, f = wartFaellig().filter(x => x.waffe === i).length;
-  return !l.length ? 'Noch nichts eingetragen' : [d && `<span class="minus">${anz(d, 'Defekt', 'Defekte')} offen</span>`, f && '<span class="minus">Wartung fällig</span>', p && 'Gereinigt ' + datum(p.datum), m && m.joule && esc(m.joule) + ' J', !p && !m && anz(l.length, 'Eintrag', 'Einträge')].filter(Boolean).join(' · ');
+  const z = wartDreck(i), n = spielMit(i).length; return !l.length && !n ? 'Noch nichts eingetragen' : [d && `<span class="minus">${anz(d, 'Defekt', 'Defekte')} offen</span>`, f && '<span class="minus">Wartung fällig</span>', z && '<span class="minus">Seit Spieltag ' + datum(z) + ' nicht gereinigt</span>', p && 'Gereinigt ' + datum(p.datum), m && m.joule && esc(m.joule) + ' J', !p && !m && l.length && anz(l.length, 'Eintrag', 'Einträge'), n && anz(n, 'Spieltag', 'Spieltage')].filter(Boolean).join(' · ');
 }
 const wartInfo = () => { const d = wartDefekt().length, f = wartFaellig().length; return [d && anz(d, 'Defekt', 'Defekte') + ' offen', f && f + ' fällig'].filter(Boolean).join('<br>') || (db.wartung.length ? anz(db.wartung.length, 'Eintrag', 'Einträge') : 'Pflege und Messungen'); };
 const wartHinweis = () => { const l = wartFaellig(); return l.length ? `<div class="hinweis"><b>Wartung fällig</b><p>${l.slice(0, 3).map(x => esc(wartName(x)) + ': ' + esc(WART[x.art]) + ', geplant für ' + datum(x.faellig)).join('<br>')}${l.length > 3 ? '<br>und ' + (l.length - 3) + ' weitere' : ''}</p><button class="btn" data-act="n-auf">Zum Wartungsbuch</button></div>` : ''; };
@@ -1560,18 +1578,18 @@ async function bestandPdf(melde, gilt) {
 // ---- Datenblatt einer Waffe als PDF, auf Wunsch mit Foto, Zeichnung, Preisen und Wartung ----
 let blatt = { foto: true, zeich: true, preis: true, wart: true }, blattW = '', blattVon = 'detail';
 // Zeichnet die Waffe unsichtbar und macht daraus ein helles Bild zum Drucken
-async function waffeBild(i, breite) {
-  const merk = [holoWaffe, H], d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:500px'; let q, inhalt;
-  d.innerHTML = `<svg id="hbild" width="800" height="500">${tz.DEFS}<g id="hzoom"></g></svg>`; document.body.append(d);
-  try {
-    holoWaffe = i; H = { wid: i, gruppen: [], teile: [], karten: [] }; H.gruppen = holoGruppen(holoTeile().sort(SORT.name[1])); H.m = holoZeichnung(holoW()); holoZeichnen();
-    q = [Math.min(...H.teile.map(t => t.b[0])), Math.min(...H.teile.map(t => t.b[1])), Math.max(...H.teile.map(t => t.b[2])), Math.max(...H.teile.map(t => t.b[3]))]; inhalt = d.querySelector('#hzoom').innerHTML;
-  } finally { d.remove(); [holoWaffe, H] = merk; }
+async function waffeSvg(i, breite) {
+  const teile = waffeTeile(i), q = vitBox(teile), inhalt = teile.map(t => `<g>${t.s}</g>`).join('');
   const r = 8, w = q[2] - q[0] + 2 * r, h = q[3] - q[1] + 2 * r, s = breite / w, k = Math.max(.62, Math.min(1.7, 700 / w)) * w / 700, px = n => (k * n).toFixed(3) + 'px';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${breite}" height="${Math.round(h * s)}" viewBox="${q[0] - r} ${q[1] - r} ${w} ${h}"><style>.a,.b,.m,.f,.o{stroke-linejoin:round;stroke-linecap:round}.a{stroke:#e4e8dd;stroke-width:${px(1.7)}}.b{stroke:#d3d8cb;stroke-width:${px(1.05)}}.m{stroke:#959d8f;stroke-width:${px(.75)}}.f{stroke:#69726a;stroke-width:${px(.5)}}.o{stroke:none}.v *{stroke:#e0b25c;stroke-dasharray:6 4}</style>${tz.DEFS}${inhalt}</svg>`;
   const im = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  im.width = breite; im.height = Math.round(h * s);
   try { await new Promise((ok, nein) => { im.onload = ok; im.onerror = nein; im.src = url; }); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
-  const c = document.createElement('canvas'); c.width = breite; c.height = Math.round(h * s);
+  return im;
+}
+async function waffeBild(i, breite) {
+  const im = await waffeSvg(i, breite), h = im.height;
+  const c = document.createElement('canvas'); c.width = breite; c.height = h;
   const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
   // Hell und dunkel tauschen, die Farbtöne bleiben: dunkle Linien auf weißem Papier
   const b = x.getImageData(0, 0, c.width, c.height), p = b.data;
@@ -1673,6 +1691,236 @@ function umbauMerken() {
     for (const [w, d] of je) db.wartung.push({ id: id(), waffe: w, datum: heute(), art: 'tausch', text: '', ...(d.alt.length ? { alt: d.alt.join(', ') } : {}), ...(d.neu.length ? { neu: d.neu.join(', ') } : {}) });
     save(); const y = scrollY; if (seite === 'airsoft' && ['start', 'detail', 'wart'].includes(airTab)) { render(); scrollTo(0, y); }
   }, 60);
+}
+
+// ---- Spieltage: db.spiele = [{ id, name, datum, bis, treff, grenze, pack, waffen, notiz, fertig, fazit }] ----
+let spielId = '', spielE = null;
+const spielEnde = x => x.bis || x.datum;
+const spielTag = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+const spielDatum = x => x.bis ? spielTag(x.datum).replace(/\d{4}$/, '') + ' bis ' + spielTag(x.bis) : spielTag(x.datum);
+const tageBis = d => Math.round((new Date(d) - new Date(heute())) / 864e5);
+const spielIn = x => { const n = tageBis(x.datum); return n > 1 ? 'in ' + n + ' Tagen' : n === 1 ? 'morgen' : n === 0 || tageBis(spielEnde(x)) >= 0 ? 'heute' : 'vorbei'; };
+const spielNoch = () => db.spiele.filter(x => !x.fertig && spielEnde(x) >= heute()).sort((a, b) => a.datum.localeCompare(b.datum));
+const spielOffen = () => db.spiele.filter(x => !x.fertig && spielEnde(x) < heute()).sort((a, b) => b.datum.localeCompare(a.datum));
+const spielWaffen = x => waffen().filter(w => (x.waffen || []).includes(w.id)).sort(SORT.name[1]);
+const spielPack = x => packListen().find(p => p.id === x.pack);
+// Gespielte Tage einer Waffe und der letzte Einsatz, nach dem sie noch nicht gereinigt wurde
+const spielMit = i => db.spiele.filter(x => (x.waffen || []).includes(i) && (x.fertig || spielEnde(x) < heute()));
+const wartDreck = i => { const l = spielMit(i).map(spielEnde).sort().pop(); return l && !db.wartung.some(y => y.waffe === i && y.art === 'pflege' && y.datum >= l) ? l : ''; };
+const jouleZahl = s => zahl(s) || 0;
+function spielPruefen(w, x) {
+  const t = w.tech || {}, j = jouleZahl(t.joule), g = jouleZahl(x.grenze), d = wartDefekt(w.id).length;
+  return [d && anz(d, 'Defekt', 'Defekte') + ' offen', wartFaellig().some(y => y.waffe === w.id) && 'Wartung fällig', wartDreck(w.id) && 'Seit dem Einsatz am ' + datum(wartDreck(w.id)) + ' nicht gereinigt', g && j > g && t.joule + ' J, erlaubt sind ' + komma(g, 2) + ' J', g && !j && 'Joule nicht eingetragen'].filter(Boolean);
+}
+function spielKarte() {
+  const x = spielNoch()[0], o = spielOffen()[0], p = x && spielPack(x);
+  if (o) return `<button class="spielkarte" data-act="g-zeig" data-id="${esc(o.id)}">${ico('spiel')}<span><small>Spieltag vorbei</small><b>${esc(o.name)}</b>Wie war es? Jetzt abschließen</span></button>`;
+  if (!x) return `<button class="spielkarte" data-act="g-auf">${ico('spiel')}<span><b>Spieltage</b>Termine fürs Jahr eintragen</span></button>`;
+  return `<button class="spielkarte" data-act="g-auf">${ico('spiel')}<span><small>Nächster Spieltag, ${spielIn(x)}</small><b>${esc(x.name)}</b>${spielDatum(x)}${p && packVon(p).length ? ' · ' + packStand(p) : ''}</span></button>`;
+}
+function spielView() {
+  if (airTab === 'spielform') return spielForm();
+  if (airTab === 'spielviele') return `${pfad('g-auf', 'Spieltage')}<h1>Mehrere eintragen</h1><p>Eine Zeile je Spieltag, zuerst das Datum, dann das Feld. Du kannst die Liste aus eurem Vereinschat hier einfügen.</p>
+    <form data-form="g-viele"><label>Spieltage<textarea name="text" class="lang" placeholder="14.02.2027 Halle Nord&#10;13.-14.03.2027 Waldgelände&#10;25.04. CQB-Feld" required></textarea></label><button class="btn">Prüfen und eintragen</button></form>`;
+  const x = db.spiele.find(x => x.id === spielId);
+  if (airTab === 'spielende' && x) return `${pfad('g-zurueck', esc(x.name))}<h1>Spieltag abschließen</h1><p>${esc(spielDatum(x))}. Defekte und Notizen landen im Wartungsbuch der Waffe.</p><form data-form="g-ende">
+      ${spielWaffen(x).map(w => `<fieldset class="spw"><legend>${esc(w.name)}</legend><select name="s_${esc(w.id)}" aria-label="Zustand von ${esc(w.name)}"><option value="ok">Alles in Ordnung</option><option value="defekt">Defekt</option><option value="sonst">Notiz</option></select><input name="t_${esc(w.id)}" aria-label="Was war mit ${esc(w.name)}?" placeholder="Was war? (bei Defekt oder Notiz)" maxlength="300"></fieldset>`).join('') || '<p>Für diesen Tag ist keine Waffe eingetragen.</p>'}
+      <label>Fazit (optional)<textarea name="fazit" maxlength="1000"></textarea></label>${spielPack(x) && packVon(spielPack(x)).some(y => y.ok) ? '<div class="row"><label><input type="checkbox" name="haken" checked>Haken der Packliste zurücksetzen</label></div>' : ''}<button class="btn">Abschließen</button></form>`;
+  if (airTab === 'spiel' && x) {
+    const p = spielPack(x), l = spielWaffen(x), vorbei = spielEnde(x) < heute();
+    return `${pfad('g-auf', 'Spieltage')}<h1>${esc(x.name)}</h1><div class="held"><p>${x.fertig ? 'Abgeschlossen' : vorbei ? 'Noch nicht abgeschlossen' : tageBis(x.datum) > 1 ? 'Noch' : 'Los geht es'}</p><div class="sum">${x.fertig || vorbei ? esc(spielDatum(x)) : spielIn(x).replace(/^in (.*)n$/, '$1')}</div>${x.fertig || vorbei ? '' : `<p class="nach">${esc(spielDatum(x))}</p>`}</div>
+      ${!x.fertig && spielEnde(x) <= heute() ? '<button class="btn" data-act="g-ende">Spieltag abschließen</button>' : ''}
+      ${x.treff ? `<div class="feld"><small>Treffpunkt</small>${esc(x.treff)}</div>` : ''}${x.grenze ? `<div class="feld"><small>Joule-Grenze</small>${esc(x.grenze)} J</div>` : ''}${x.notiz ? `<div class="feld"><small>Notiz</small>${esc(x.notiz)}</div>` : ''}${x.fazit ? `<div class="feld"><small>Fazit</small>${esc(x.fazit)}</div>` : ''}
+      <h2>Waffen</h2>${l.map(w => { const f = x.fertig ? [] : spielPruefen(w, x); return `<button class="item w" data-act="g-waffe" data-id="${esc(w.id)}">${w.fotos[0] ? `<img class="wbild" src="${esc(w.fotos[0])}" alt="">` : `<div class="wbild">${ico('airsoft')}</div>`}<span>${esc(w.name)}<small>${f.length ? `<span class="minus">${f.map(esc).join('<br>')}</span>` : x.fertig ? esc(wTyp(w)) : '<span class="plus">Bereit</span>'}</small></span></button>`; }).join('') || '<p>Noch keine Waffe ausgewählt.</p>'}
+      ${x.fertig ? '' : `<h2>Packliste</h2>${p ? `<button class="item w" data-act="g-pack"><div class="wbild">${ico('pack')}</div><span>${esc(p.name)}<small>${packStand(p)}</small></span></button>` : '<p>Keine Packliste gewählt.</p>'}${p && l.length ? '<button class="btn" data-act="g-packen">Waffen auf die Packliste</button>' : ''}`}
+      ${x.fertig || vorbei ? '' : '<button class="btn alt" data-act="g-kal">In den Kalender</button>'}<button class="btn alt" data-act="g-aendern">Bearbeiten</button><button class="btn alt weg" data-act="g-weg">Löschen</button>`;
+  }
+  const n = spielNoch(), o = spielOffen(), a = db.spiele.filter(x => x.fertig).sort((p, q) => q.datum.localeCompare(p.datum));
+  const zeile = x => { const l = spielWaffen(x), warn = !x.fertig && spielEnde(x) >= heute() && l.some(w => spielPruefen(w, x).length); return `<button class="item w" data-act="g-zeig" data-id="${esc(x.id)}"><span>${esc(x.name)}<small>${esc(spielDatum(x))}${l.length ? ' · ' + anz(l.length, 'Waffe', 'Waffen') : ''}${warn ? ' · <span class="minus">Prüfen</span>' : ''}</small></span><b><small>${x.fertig ? '' : spielIn(x)}</small></b></button>`; };
+  return `${pfad('w-start', 'Start')}<h1>Spieltage</h1><button class="btn" data-act="g-neu">+ Spieltag</button><button class="btn alt" data-act="g-viele">Mehrere auf einmal eintragen</button>
+    ${o.length ? '<h2>Noch abschließen</h2>' + o.map(zeile).join('') : ''}${n.length ? '<h2>Geplant</h2>' + n.map(zeile).join('') + `<button class="btn alt" data-act="g-kalalle">${n.length > 1 ? 'Alle ' + n.length + ' Termine' : 'Termin'} in den Kalender</button>` : o.length ? '' : '<p class="nach">Noch kein Spieltag geplant.</p>'}${a.length ? `<h2>Gespielt</h2>` + a.map(zeile).join('') : ''}`;
+}
+function spielForm() {
+  const e = spielE, da = db.spiele.some(x => x.id === e.id);
+  return `<h1>${da ? 'Spieltag bearbeiten' : 'Neuer Spieltag'}</h1><form data-form="g-tag"><input name="name" placeholder="Feld oder Event, z. B. Halle Nord" value="${esc(e.name || '')}" maxlength="80" required>
+    <label>Datum<input name="datum" type="date" value="${esc(e.datum || '')}" required></label><label>Bis (nur bei mehreren Tagen)<input name="bis" type="date" value="${esc(e.bis || '')}"></label>
+    <input name="treff" placeholder="Treffpunkt und Uhrzeit (optional), z. B. 8:30 Uhr am Vereinsheim" value="${esc(e.treff || '')}" maxlength="120">
+    <label>Joule-Grenze auf dem Feld (optional)<input name="grenze" inputmode="decimal" placeholder="z. B. 1,3" value="${esc(e.grenze || '')}"></label>
+    <label>Packliste<select name="pack"><option value="">Keine</option>${packListen().map(p => `<option value="${esc(p.id)}" ${p.id === e.pack ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+    ${waffen().length ? `<h2>Welche Waffen nimmst du mit?</h2><div class="wahl">${waffen().sort(SORT.name[1]).map(w => `<div class="row"><label><input type="checkbox" name="waffen" value="${esc(w.id)}" ${(e.waffen || []).includes(w.id) ? 'checked' : ''}>${esc(w.name)}</label></div>`).join('')}</div>` : ''}
+    <label>Notiz (optional)<textarea name="notiz" maxlength="1000">${esc(e.notiz || '')}</textarea></label><button class="btn">Speichern</button></form><button class="btn alt" data-act="g-ab">Abbrechen</button>`;
+}
+function spielZeilen(text) {
+  const gut = [], schlecht = [], jahr = +heute().slice(0, 4), iso = (t, m, j) => { const d = new Date(Date.UTC(j, m - 1, t)); return d.getUTCDate() === t && d.getUTCMonth() === m - 1 ? d.toISOString().slice(0, 10) : ''; };
+  for (const roh of text.split('\n').map(z => z.trim()).filter(Boolean)) {
+    const m = roh.match(/^(?:[-•*]\s*)?(?:(?:mo|di|mi|do|fr|sa|so)[a-zäöü]*\.?,?\s+)?(?:(\d{1,2})\.(?:(\d{1,2})\.?(\d{4})?)?\s*(?:-|–|bis|\/|\+)\s*)?(\d{1,2})\.\s?(\d{1,2})\.?\s?(\d{4}|\d{2}(?!\d))?(?:\s*[-–:,;|]\s*|\s+)(.+)$/i);
+    let x = null;
+    if (m) {
+      const j = m[6] ? +m[6] + (m[6].length === 2 ? 2000 : 0) : 0; let bis = iso(+m[4], +m[5], j || jahr); if (!j && bis && bis < heute()) bis = iso(+m[4], +m[5], jahr + 1);
+      const mv = +(m[2] || m[5]), von = m[1] && bis ? iso(+m[1], mv, +bis.slice(0, 4) - (mv > +m[5] ? 1 : 0)) : bis;
+      if (von && bis && von <= bis) x = { name: m[7].trim().slice(0, 80), datum: von, bis: von === bis ? '' : bis };
+    }
+    if (x) gut.push(x); else schlecht.push(roh);
+  }
+  return { gut, schlecht };
+}
+const icsZeile = s => { const o = []; let z = ''; for (const c of s) { if (new TextEncoder().encode(z + c).length > 73) { o.push(z); z = ' '; } z += c; } return [...o, z].join('\r\n'); };
+async function spielKalender(l) {
+  const e = s => s.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), tag = (d, n = 0) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10).replace(/-/g, ''); }, jetztS = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Airsoft Kammer//DE', ...l.flatMap(x => ['BEGIN:VEVENT', 'UID:spiel-' + x.id + '@airsoft-kammer', 'DTSTAMP:' + jetztS, 'DTSTART;VALUE=DATE:' + tag(x.datum), 'DTEND;VALUE=DATE:' + tag(spielEnde(x), 1), 'SUMMARY:' + e('Airsoft: ' + x.name), ...(x.treff ? ['DESCRIPTION:' + e('Treffpunkt: ' + x.treff)] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('Spieltag: packen und Akkus laden'), 'TRIGGER:-P1DT6H', 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].map(icsZeile).join('\r\n');
+  const file = new File([ics], 'spieltage.ics', { type: 'text/calendar' });
+  try {
+    if (!MAUS.matches && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else if (navigator.standalone) alert('Dieses iPhone kann die Termine nicht übergeben. Bitte trag sie von Hand ein.');
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); }
+  } catch (err) { if (err.name !== 'AbortError') alert('Die Termine ließen sich nicht übergeben.'); }
+}
+function spielKlick(b) {
+  const a = b.dataset.act, x = db.spiele.find(x => x.id === spielId);
+  if (a === 'g-auf') { spielId = ''; airTab = 'spiel'; }
+  if (a === 'g-zeig') { spielId = b.dataset.id; airTab = 'spiel'; }
+  if (a === 'g-zurueck') airTab = 'spiel';
+  if (a === 'g-viele') airTab = 'spielviele';
+  if (a === 'g-neu') { spielE = { id: id(), pack: packListen().length === 1 ? packListen()[0].id : '', waffen: [] }; airTab = 'spielform'; }
+  if (a === 'g-aendern') { spielE = { ...x }; airTab = 'spielform'; }
+  if (a === 'g-ab') { spielE = null; airTab = 'spiel'; }
+  if (a === 'g-ende') airTab = 'spielende';
+  if (a === 'g-waffe') { wId = b.dataset.id; airTab = 'detail'; }
+  if (a === 'g-pack') { db.packAkt = x.pack; save(true); airTab = 'pack'; }
+  if (a === 'g-packen') { db.packAkt = x.pack; aufPackliste(spielWaffen(x).flatMap(w => [w, ...ausr('waffe').filter(y => istFest(y) && mont(y)[w.id]).map(y => ({ name: y.name, anzahl: mont(y)[w.id] }))])); }
+  if (a === 'g-kal') return spielKalender([x]);
+  if (a === 'g-kalalle') return spielKalender(spielNoch());
+  if (a === 'g-weg') { if (!confirm('Spieltag „' + x.name + '“ löschen? Einträge im Wartungsbuch bleiben.')) return; db.spiele = db.spiele.filter(y => y !== x); spielId = ''; save(); }
+  render(); scrollTo(0, 0);
+}
+function spielSubmit(form, f) {
+  const art = form.dataset.form;
+  if (art === 'g-tag') {
+    const name = f.name.trim(), g = f.grenze.replace(/\s*j$/i, '').trim(); if (!name || !f.datum) return;
+    if (f.bis && f.bis < f.datum) return alert('„Bis“ liegt vor dem Datum.');
+    if (g && !zahl(g)) return alert('Bitte bei der Joule-Grenze eine Zahl eingeben, z. B. 1,3');
+    const x = { ...spielE, name, datum: f.datum, bis: f.bis && f.bis !== f.datum ? f.bis : '', treff: f.treff.trim(), grenze: g.replace('.', ','), pack: f.pack, waffen: new FormData(form).getAll('waffen'), notiz: f.notiz.trim() };
+    if (x.pack && !db.packl.length) packFest();
+    db.spiele = [...db.spiele.filter(y => y.id !== x.id), x]; spielId = x.id; spielE = null; airTab = 'spiel';
+  }
+  if (art === 'g-viele') {
+    const { gut, schlecht } = spielZeilen(f.text), neu = gut.filter(x => !db.spiele.some(y => y.datum === x.datum && y.name.toLowerCase() === x.name.toLowerCase()));
+    if (!gut.length) return alert('Ich habe keinen Spieltag erkannt. Schreib pro Zeile zuerst das Datum, dann das Feld, z. B. 14.02.2027 Halle Nord');
+    if (!neu.length) return alert('Diese Spieltage sind alle schon eingetragen.');
+    if (!confirm(anz(neu.length, 'Spieltag', 'Spieltage') + ' eintragen?\n\n' + neu.map(x => spielDatum(x) + ' ' + x.name).join('\n') + (schlecht.length ? '\n\nNicht erkannt:\n' + schlecht.join('\n') : ''))) return;
+    db.spiele.push(...neu.map(x => ({ ...x, id: id(), waffen: [], pack: '' }))); spielId = ''; airTab = 'spiel';
+  }
+  if (art === 'g-ende') {
+    const x = db.spiele.find(x => x.id === spielId), neu = [];
+    for (const w of spielWaffen(x)) { const s = f['s_' + w.id], t = (f['t_' + w.id] || '').trim(); if (s === 'ok' && !t) continue; if (!t) return alert('Schreib bitte kurz dazu, was mit „' + w.name + '“ war.'); neu.push({ id: id(), waffe: w.id, datum: spielEnde(x), art: s === 'defekt' ? 'defekt' : 'sonst', text: t + ' (Spieltag ' + x.name + ')' }); }
+    db.wartung.push(...neu); x.fertig = true; x.fazit = f.fazit.trim(); const p = spielPack(x); if (f.haken && p) packVon(p).forEach(y => { y.ok = false; }); airTab = 'spiel';
+  }
+  save(); render(); scrollTo(0, 0);
+}
+
+// ---- Vitrine: Waffen im Vollbild zum Durchwischen, ohne Preise ----
+let vit = null;
+// Alle gezeichneten Teile einer Waffe mit Maßen, ohne die Technische Ansicht zu öffnen
+function waffeTeile(i) {
+  const merk = [holoWaffe, H], d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:500px';
+  d.innerHTML = `<svg id="hbild" width="800" height="500">${tz.DEFS}<g id="hzoom"></g></svg>`; document.body.append(d);
+  try { holoWaffe = i; H = { wid: i, gruppen: [], teile: [], karten: [] }; H.gruppen = holoGruppen(holoTeile().sort(SORT.name[1])); H.m = holoZeichnung(holoW()); holoZeichnen(); return H.teile.map(t => ({ s: t.s, ex: t.ex || [0, 0], b: t.b })); }
+  finally { d.remove(); [holoWaffe, H] = merk; }
+}
+const vitBox = (t, ex) => { const q = t.map(x => { const [a, b] = ex ? x.ex : [0, 0]; return [x.b[0] + a, x.b[1] + b, x.b[2] + a, x.b[3] + b]; }); return [Math.min(...q.map(a => a[0])), Math.min(...q.map(a => a[1])), Math.max(...q.map(a => a[2])), Math.max(...q.map(a => a[3]))]; };
+const vitWerte = w => { const t = w.tech || {}, n = summe(ausr('waffe').filter(y => !istFest(y)).map(y => mont(y)[w.id] || 0)), s = spielMit(w.id).length; return [t.joule && ['Joule', t.joule], t.antrieb && ['Antrieb', t.antrieb], t.bb && ['BB', t.bb + ' g'], n && ['Verbaute Teile', n], s && ['Spieltage', s]].filter(Boolean); };
+function vitrineView() {
+  const l = waffen().sort(SORT.name[1]);
+  if (!l.length) return `${pfad('w-start', 'Start')}<h1>Vitrine</h1><p>Leg zuerst eine Waffe an.</p>`;
+  return `<div class="vitrine" id="vitrine"><svg width="0" height="0" style="position:absolute" aria-hidden="true">${tz.DEFS}</svg><canvas id="vfunken" aria-hidden="true"></canvas>
+    <div class="vkopf"><button data-act="q-zu" aria-label="Vitrine schließen">‹ Zurück</button><span id="vzahl" role="status"></span><button data-act="q-teilen">Als Bild</button></div>
+    <div class="vbahn" id="vbahn" tabindex="0" aria-label="Waffen, zum Blättern wischen">${l.map(w => `<section class="vseite" data-w="${esc(w.id)}" aria-label="${esc(w.name)}"><div class="vbild"></div><div class="vtext"><small>${esc(wTyp(w))}</small><h2>${esc(w.name)}</h2><div class="vwerte">${vitWerte(w).map(([n, x]) => `<div><b>${esc(x)}</b>${n}</div>`).join('')}</div></div></section>`).join('')}</div>
+    <div class="vfuss"><button data-act="q-vor" data-r="-1" aria-label="Vorherige Waffe">‹</button><button data-act="q-foto" aria-pressed="false">Foto</button><button data-act="q-ex" aria-pressed="false">Zerlegen</button><button data-act="q-lauf" aria-pressed="false">Diashow</button><button data-act="q-vor" data-r="1" aria-label="Nächste Waffe">›</button></div><div id="vkarte" hidden></div></div>`;
+}
+function vitrineStart() {
+  if (vit && vit.el === $('#vitrine')) return;
+  const el = $('#vitrine'), alt = vit; if (!el) return; vit = { el, i: 0, ex: false, foto: false, lauf: false, teile: new Map(), funken: [], bahn: $('#vbahn') };
+  const seiten = [...el.querySelectorAll('.vseite')], mein = vit, ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; vit.seiten = seiten;
+  const start = Math.max(0, seiten.findIndex(s => s.dataset.w === (alt ? alt.w : ''))); vit.i = start;
+  vit.bahn.addEventListener('scroll', () => { const n = Math.max(0, Math.min(seiten.length - 1, Math.round(mein.bahn.scrollLeft / mein.bahn.clientWidth))); if (n !== mein.i) { mein.i = n; mein.ex = false; vitZeigen(); vitFunken(26); } }, { passive: true });
+  vit.bahn.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); vitGeh(e.key === 'ArrowRight' ? 1 : -1); } });
+  vit.bahn.addEventListener('pointerdown', () => { if (mein.lauf) vitLauf(false); });
+  new ResizeObserver((x, o) => { if (vit !== mein || !el.isConnected) return o.disconnect(); mein.bahn.scrollLeft = mein.i * mein.bahn.clientWidth; vitLage(); }).observe(el);
+  vit.bahn.scrollLeft = start * vit.bahn.clientWidth; vitZeigen(); vit.bahn.focus({ preventScroll: true });
+  // Funken steigen von der Schnittkante auf; ohne Bewegung, wenn das Gerät das so vorgibt
+  const c = $('#vfunken'), x = c.getContext('2d'); let vor = 0;
+  if (!ruhig) requestAnimationFrame(function bild(t) {
+    if (vit !== mein || !el.isConnected) return; requestAnimationFrame(bild);
+    if (document.hidden) { vor = 0; return; }
+    const dt = Math.min(.05, vor ? (t - vor) / 1000 : .016), k = Math.min(2, devicePixelRatio || 1), W = el.clientWidth, Ho = el.clientHeight; vor = t;
+    if (c.width !== Math.round(W * k) || c.height !== Math.round(Ho * k)) { c.width = Math.round(W * k); c.height = Math.round(Ho * k); }
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, Ho); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    if (Math.random() < dt * 9) vitFunken(1);
+    mein.funken = mein.funken.filter(f => (f.t += dt) < f.d);
+    for (const f of mein.funken) { f.vy += 190 * dt; const px = f.x, py = f.y; f.x += f.vx * dt; f.y += f.vy * dt; const r = 1 - f.t / f.d; x.strokeStyle = `rgba(255,${Math.round(110 + 130 * r)},${Math.round(30 + 120 * r * r)},${Math.min(1, r * 1.6)})`; x.lineWidth = f.g; x.beginPath(); x.moveTo(px - f.vx * .02, py - f.vy * .02); x.lineTo(f.x, f.y); x.stroke(); }
+  });
+}
+function vitFunken(n) { const W = vit.el.clientWidth, Ho = vit.el.clientHeight; if (vit.funken.length > 160) return; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 1.7, v = 110 + Math.random() * 330; vit.funken.push({ x: W * .7 + (Math.random() - .5) * 8, y: Ho * .745, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, d: .5 + Math.random() * 1.3, g: .8 + Math.random() * 1.6 }); } }
+function vitZeigen() {
+  vit.w = vit.seiten[vit.i].dataset.w; $('#vzahl').textContent = (vit.i + 1) + ' von ' + vit.seiten.length;
+  vit.seiten.forEach((s, n) => {
+    const b = s.querySelector('.vbild'), nah = Math.abs(n - vit.i) <= 1, art = nah ? (vit.foto ? 'foto' : 'zeich') : ''; if (b.dataset.art === art) return; b.dataset.art = art;
+    const w = waffen().find(w => w.id === s.dataset.w); if (!art) { b.innerHTML = ''; return; }
+    if (art === 'foto') { b.innerHTML = w.fotos[0] ? `<img src="${esc(w.fotos[0])}" alt="${esc(w.name)}">` : '<p>Noch kein Foto</p>'; return; }
+    if (!vit.teile.has(w.id)) vit.teile.set(w.id, waffeTeile(w.id));
+    b.innerHTML = `<svg role="img" aria-label="Zeichnung ${esc(w.name)}"><g class="vz">${vit.teile.get(w.id).map(t => `<g class="vt">${t.s}</g>`).join('')}</g></svg>`;
+  });
+  vit.el.querySelector('[data-act=q-ex]').setAttribute('aria-pressed', vit.ex); vit.el.querySelector('[data-act=q-ex]').disabled = vit.foto; vit.el.querySelector('[data-act=q-foto]').setAttribute('aria-pressed', vit.foto); vitLage();
+}
+function vitLage() {
+  vit.seiten.forEach((s, n) => {
+    const g = s.querySelector('.vz'); if (!g) return;
+    const t = vit.teile.get(s.dataset.w), ex = vit.ex && n === vit.i, q = vitBox(t, ex), b = s.querySelector('.vbild'), W = b.clientWidth, Ho = b.clientHeight, k = Math.min((W - 24) / (q[2] - q[0]), (Ho - 16) / (q[3] - q[1]), 6); if (!(k > 0)) return;
+    g.style.transform = `translate(${W / 2 - (q[0] + q[2]) / 2 * k}px,${Ho / 2 - (q[1] + q[3]) / 2 * k}px) scale(${k})`; g.style.setProperty('--k', Math.max(.62, Math.min(1.7, k)) / k); g.classList.toggle('grob', k < .5);
+    [...g.children].forEach((e, i) => { e.style.transform = ex ? `translate(${t[i].ex[0]}px,${t[i].ex[1]}px)` : ''; });
+  });
+}
+function vitGeh(r) { const n = (vit.i + r + vit.seiten.length) % vit.seiten.length; vit.bahn.scrollTo({ left: n * vit.bahn.clientWidth, behavior: Math.abs(n - vit.i) > 1 ? 'auto' : 'smooth' }); }
+function vitLauf(an) { vit.lauf = an; clearInterval(vit.uhr); vit.el.querySelector('[data-act=q-lauf]').setAttribute('aria-pressed', an); const mein = vit; if (an) vit.uhr = setInterval(() => { if (vit !== mein || !mein.el.isConnected) return clearInterval(mein.uhr); if (!document.hidden) vitGeh(1); }, 5000); }
+const cssBild = n => { const m = getComputedStyle(document.documentElement).getPropertyValue(n).match(/url\(["']?(.*?)["']?\)/); return m ? m[1] : ''; };
+const bildLaden = src => new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = src; });
+// Sammelkarte 1080 × 1350 mit Zeichnung oder Foto, technischen Daten und Vereinslogo, ohne Preise
+async function vitBild(w, foto) {
+  const B = 1080, Ho = 1350, c = document.createElement('canvas'); c.width = B; c.height = Ho; const x = c.getContext('2d'), hg = await bildLaden(cssBild('--stahlh')), k = Math.max(B / hg.width, Ho / hg.height);
+  x.drawImage(hg, (B - hg.width * k) / 2, Ho - hg.height * k, hg.width * k, hg.height * k); x.fillStyle = 'rgba(10,11,13,.34)'; x.fillRect(0, 0, B, Ho);
+  const F = 'system-ui,-apple-system,sans-serif', P = 60; x.textBaseline = 'alphabetic';
+  if (tresor.logo) try { const l = await bildLaden(tresor.logo.src), h = 170, s = h / Math.max(l.width, l.height), lw = l.width * s, lh = l.height * s; x.save(); if (tresor.logo.rund) { x.beginPath(); x.arc(B - P - lw / 2, P + lh / 2, Math.min(lw, lh) / 2, 0, 7); x.clip(); } x.drawImage(l, B - P - lw, P, lw, lh); x.restore(); } catch (e) {}
+  if (foto && w.fotos[0]) { const f = await bildLaden(w.fotos[0]), s = Math.min((B - 2 * P) / f.width, 640 / f.height), fw = f.width * s, fh = f.height * s, fx = (B - fw) / 2, fy = 590 - fh / 2; x.save(); x.beginPath(); if (x.roundRect) x.roundRect(fx, fy, fw, fh, 28); else x.rect(fx, fy, fw, fh); x.clip(); x.drawImage(f, fx, fy, fw, fh); x.restore(); }
+  else { const im = await waffeSvg(w.id, 1800), s = Math.min((B - 2 * P) / im.width, 640 / im.height); x.drawImage(im, (B - im.width * s) / 2, 590 - im.height * s / 2, im.width * s, im.height * s); }
+  const gr = x.createLinearGradient(0, 900, 0, Ho); gr.addColorStop(0, 'rgba(10,11,13,0)'); gr.addColorStop(.4, 'rgba(10,11,13,.78)'); gr.addColorStop(1, 'rgba(10,11,13,.92)'); x.fillStyle = gr; x.fillRect(0, 900, B, Ho - 900);
+  x.fillStyle = '#ff8a3d'; x.font = '600 34px ' + F; x.fillText(wTyp(w), P, 1052); x.fillStyle = '#fff'; let g = 82; do { x.font = `700 ${g}px ${F}`; g -= 3; } while (x.measureText(w.name).width > B - 2 * P && g > 30); x.fillText(w.name, P, 1138);
+  const v = vitWerte(w).slice(0, 4), breit = (B - 2 * P) / Math.max(3, v.length); v.forEach(([n, t], i) => { let q = 44; do { x.font = `700 ${q}px ${F}`; q -= 2; } while (x.measureText(String(t)).width > breit - 34 && q > 20); x.fillStyle = '#fff'; x.fillText(String(t), P + i * breit, 1232); x.fillStyle = '#b3b8bf'; x.font = '400 27px ' + F; x.fillText(n, P + i * breit, 1272); });
+  return new Promise((ok, nein) => c.toBlob(b => b ? ok(b) : nein(new Error('Bild')), 'image/jpeg', .92));
+}
+async function vitKlick(b) {
+  const a = b.dataset.act;
+  if (a === 'q-auf') { airTab = 'vitrine'; vit = b.dataset.id ? { w: b.dataset.id } : null; render(); return scrollTo(0, 0); }
+  if (a === 'q-zu') { clearInterval(vit && vit.uhr); vit = null; airTab = 'start'; render(); return scrollTo(0, 0); }
+  if (!vit || !vit.el) return;
+  if (a === 'q-vor') { vitLauf(false); return vitGeh(+b.dataset.r); }
+  if (a === 'q-foto') { vit.foto = !vit.foto; vit.ex = false; return vitZeigen(); }
+  if (a === 'q-ex') { vit.ex = !vit.ex; b.setAttribute('aria-pressed', vit.ex); vitLage(); return vitFunken(40); }
+  if (a === 'q-lauf') return vitLauf(!vit.lauf);
+  const k = $('#vkarte'), weg = () => { k.hidden = true; k.innerHTML = ''; if (vit.url) URL.revokeObjectURL(vit.url); vit.url = vit.datei = null; };
+  if (a === 'q-karteweg') return weg();
+  if (a === 'q-teilen') {
+    if (b.disabled) return; vitLauf(false); b.disabled = true; const mein = vit, w = waffen().find(w => w.id === vit.w);
+    try {
+      const blob = await vitBild(w, vit.foto); if (vit !== mein || !tresor.key) return;
+      vit.datei = new File([blob], (w.name.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'waffe') + '.jpg', { type: 'image/jpeg' }); vit.url = URL.createObjectURL(blob);
+      k.innerHTML = `<img src="${vit.url}" alt="Karte ${esc(w.name)}"><div class="zwei"><button class="btn alt" data-act="q-karteweg">Schließen</button><button class="btn" data-act="q-senden">Teilen oder sichern</button></div>`; k.hidden = false;
+    } catch (e) { alert('Das Bild ließ sich nicht erstellen.'); } finally { b.disabled = false; }
+    return;
+  }
+  if (a === 'q-senden' && vit.datei) {
+    const file = vit.datei;
+    try { if (!MAUS.matches && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }); else { const l = document.createElement('a'); l.href = vit.url; l.download = file.name; l.click(); } } catch (e) { if (e.name !== 'AbortError') alert('Das Teilen hat nicht geklappt.'); }
+  }
 }
 
 // Neues Modul: hier einen Eintrag mit name, info (Kacheltext) und view (Inhalt) ergänzen.
@@ -3217,6 +3465,7 @@ function render() {
   document.querySelectorAll('.spalte').forEach((e, i) => { e.scrollTop = rollt[i] || 0; });
   if ($('#holo')) holoStart(); else H = null;
   umbauMerken();
+  if ($('#vitrine')) vitrineStart(); else if (vit && vit.el) { clearInterval(vit.uhr); vit = null; }
   const an = navAn();
   $('#nav').innerHTML = NAV.map(([k, i, n]) => `<button data-go="${k}" class="${k === an ? 'on' : ''}" ${k === an ? 'aria-current="page"' : ''}>${ico(i)}<span>${n}</span></button>`).join('');
 }
@@ -3253,6 +3502,8 @@ document.addEventListener('click', e => {
   if ((b.dataset.act || '').startsWith('n-')) return wartKlick(b);
   if ((b.dataset.act || '').startsWith('r-')) return bestandKlick(b);
   if ((b.dataset.act || '').startsWith('s-')) return blattKlick(b);
+  if ((b.dataset.act || '').startsWith('g-')) return spielKlick(b);
+  if ((b.dataset.act || '').startsWith('q-')) return vitKlick(b);
   if ((b.dataset.act || '').startsWith('o-')) return ohneKlick(b);
   if ((b.dataset.act || '').startsWith('p-')) return werkKlick(b);
   if ((b.dataset.act || '').startsWith('y-')) return holoKlick(b);
@@ -3370,6 +3621,7 @@ document.addEventListener('submit', e => {
   if (e.target.dataset.form.startsWith('i-')) return importSubmit(e.target, f);
   if (e.target.dataset.form.startsWith('k-')) return packSubmit(e.target.dataset.form, f);
   if (e.target.dataset.form === 'n-eintrag') return wartSubmit(e.target);
+  if (e.target.dataset.form.startsWith('g-')) return spielSubmit(e.target, f);
   if (['e-ueber', 'e-schieb'].includes(e.target.dataset.form)) return sammelSubmit(e.target, f);
   if (e.target.dataset.form === 'e-verteil') return verteilSubmit(e.target);
   if (e.target.dataset.form === 'e-anbau') return anbauSubmit(e.target);
