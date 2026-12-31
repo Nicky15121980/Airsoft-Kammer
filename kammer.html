@@ -151,7 +151,7 @@ body.verdeckt main{visibility:hidden}body.verdeckt #voll{display:none}
 .laptop #voll img{height:100%}
 .held .extra{margin-top:12px}.wahl+.wahl{margin-top:16px}.laptop main:not(:has(>.fotos:not(:empty)))>details:not(.kat):is(:has(+.held),.text){grid-column:1/-1!important}
 .um input,.umw input{width:64px!important;flex:none;margin:0!important;padding:0 8px;text-align:center}.um select{width:148px;flex:none;margin:0}.umw{display:flex;gap:8px;margin-top:8px}.umw select{flex:1;min-width:0;margin:0!important}
-.laptop .tiles.sechs{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:1199px){.laptop .tiles.sechs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.laptop .tiles.sechs{grid-template-columns:repeat(4,minmax(0,1fr))}.item.wartk{margin:12px 0}.chips+form{margin-top:16px}
 /* Raster: Kacheln, Knöpfe und Felder teilen sich dieselben Spalten */
 .tiles{grid-auto-rows:1fr}main>.liste{margin-top:12px}details:not(.kat)>summary{min-height:48px}.hgw{grid-template-columns:repeat(3,1fr)}
 .laptop main{padding-inline:max(40px,calc((100vw - 1780px)/2))}.laptop main:has(>.werk){padding-inline:40px}
@@ -235,7 +235,7 @@ body.tarn[data-hg=fein]::after{background:linear-gradient(color-mix(in srgb,var(
 <nav id="nav"></nav>
 <script>
 const KEY = 'airsoft-kammer';
-const leer = () => ({ airsoft: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, fiktiv: [], klapp: {}, geaendert: true, backup: null });
+const leer = () => ({ airsoft: [], packl: [], packAkt: '', wartung: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, fiktiv: [], klapp: {}, geaendert: true, backup: null });
 let db = leer();
 // Bis zur App-Sperre lagen Airsoft und Finanzen offen im localStorage; oeffnen() übernimmt sie verschlüsselt.
 const altLesen = () => { try { return { ...leer(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return null; } };
@@ -269,6 +269,7 @@ const ICON = {
   mehr: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
   ausr: 'M8 3v4L5 9v11h14V9l-3-2V3M8 3c0 5 8 5 8 0M9 13h6v4H9z',
   technik: 'M14.500 4.500a4.600 4.600 0 0 0-5.700 6L3.500 15.800l4.700 4.700 5.300-5.300a4.600 4.600 0 0 0 6-5.700l-2.900 2.900-3.300-1.400-1.400-3.300z', verbrauch: 'M10 3h4v3.500l2 2.500v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-2.500zM8 13h8',
+  wart: 'M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.500 3v18M12 8h4M12 12h4', bestand: 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h7M9 17h5',
   zub: 'M3 9.500h4l1.500-2h7l1.500 2h4v5h-4l-1.500 2h-7l-1.500-2H3zM9 16.500V20M15 16.500V20',
   pack: 'M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8'
 };
@@ -316,7 +317,7 @@ async function zu(key, obj) {
   return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)))) };
 }
 const auf = async (key, x) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(x.iv) }, key, unb64(x.data))));
-function sperren() { Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
+function sperren() { bestPdf = wartE = null; bestLauf++; wartW = wartVon = ''; if (airTab === 'wartform') airTab = 'wart'; Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
 async function metaLaden() {
   tresor.meta = await store('readonly', s => s.get('meta')) || null;
   tresor.fid = await store('readonly', s => s.get('faceid')) || null;
@@ -549,8 +550,11 @@ async function umzugSubmit(form, f) {
     for (const k of UMZ) if (ad[k] !== undefined) neu[k] = ad[k];
     // Früher hier eingetragenes Verliehenes: wird nicht mehr angezeigt, geht aber auch nicht verloren
     neu.verliehen = db.verliehen.filter(x => x.was);
+    // Wartungsbuch und zusätzliche Packlisten gibt es nur in der Kammer, sie überstehen einen erneuten Umzug
+    neu.wartung = db.wartung.filter(x => raus.some(y => y.id === x.waffe)); neu.packl = db.packl;
     for (const k of ['hgrund', 'hlogo']) { const x = U.l.find(x => x.id === k); if (x) try { extra.push([k, await auf(alt, x)]); } catch (e) {} }
     neu.umzug = { am: heute(), stand: U.datum, waffen: raus.filter(x => x.art === 'waffe').length, artikel: raus.filter(x => x.art === 'ausr').length, fotos: summe(raus.map(x => (x.fotos || []).length)), pack: neu.airsoft.length, rest };
+    neu.airsoft = [...neu.airsoft, ...db.airsoft.filter(x => db.packl.slice(1).some(p => p.id === x.l))];
     const roh = zufall(32).buffer, key = await aesKey(roh), meta = await metaNeu(f.pw, roh), saetze = [meta];
     for (const { id: i, ...y } of raus) saetze.push({ id: i, ...await zu(key, y) });
     for (const [k, y] of extra) saetze.push({ id: k, ...await zu(key, y) });
@@ -625,7 +629,6 @@ const umbauSumme = x => x.umbauten.reduce((s, u) => s + u.cent, 0);
 const wGesamt = x => x.cent + umbauSumme(x);
 const wModifiziert = x => wGesamt(x) + montWert(x);
 const wAnzahl = () => { const n = waffen().length; return n + (n === 1 ? ' Waffe' : ' Waffen'); };
-const packInfo = () => db.airsoft.filter(x => x.ok).length + ' von ' + db.airsoft.length + ' gepackt';
 const pfad = (ziel, name) => `<button class="pfad" data-act="${ziel}">‹ ${name}</button>`;
 const betragFeld = c => c ? (c / 100).toFixed(2).replace('.', ',') : '';
 const SORT = {
@@ -702,13 +705,16 @@ async function ohneFoto(datei) {
 }
 function airsoftView() {
   if (airTab === 'werk' && !istLaptop()) airTab = 'start';
-  if (airTab === 'start') return `<p class="datum">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>Airsoft Kammer</h1>${umzugKarte()}${backupHinweis()}<div class="tiles sechs"><button class="tile" data-act="w-pack">${ico('pack')}<b>Packliste</b><span>${packInfo()}</span></button><button class="tile" data-act="w-liste">${ico('airsoft')}<b>Waffen</b><span>${wAnzahl()}</span></button>
+  if (airTab === 'start') return `<p class="datum">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>Airsoft Kammer</h1>${umzugKarte()}${backupHinweis()}${wartHinweis()}<div class="tiles sechs"><button class="tile" data-act="w-pack">${ico('pack')}<b>${packListen().length > 1 ? 'Packlisten' : 'Packliste'}</b><span>${packInfo()}</span></button><button class="tile" data-act="w-liste">${ico('airsoft')}<b>Waffen</b><span>${wAnzahl()}</span></button>
     <button class="tile" data-act="e-waffe">${ico('zub')}<b>Waffen&shy;zubehör</b><span>${(n => n + (n === 1 ? ' Teil' : ' Teile'))(summe(ausr('waffe').map(x => x.anzahl)))}<br>${offenAlle() ? offenAlle() + ' zuweisen' : summe(ausr('waffe').map(freiWert)) + ' frei'}</span></button>
     <button class="tile" data-act="e-koerper">${ico('ausr')}<b>Ausrüstung</b><span>${(n => n + (n === 1 ? ' Hauptteil' : ' Hauptteile'))(ausr('koerper').length)}<br>${summe(ausr('kzub').map(x => x.anzahl))}× Zubehör</span></button>
     <button class="tile" data-act="e-technik">${ico('technik')}<b>Technik und Werkzeug</b><span>${anz(ausr('technik').length, 'Gerät', 'Geräte')}</span></button>
-    <button class="tile" data-act="e-verbrauch">${ico('verbrauch')}<b>Verbrauch</b><span>${ausr('verbrauch').length ? anz(ausr('verbrauch').length, 'Artikel', 'Artikel') : 'BBs und Gas'}</span></button></div>
+    <button class="tile" data-act="e-verbrauch">${ico('verbrauch')}<b>Verbrauch</b><span>${ausr('verbrauch').length ? anz(ausr('verbrauch').length, 'Artikel', 'Artikel') : 'BBs und Gas'}</span></button>
+    <button class="tile" data-act="n-auf">${ico('wart')}<b>Wartungs&shy;buch</b><span>${wartInfo()}</span></button><button class="tile" data-act="r-auf">${ico('bestand')}<b>Bestands&shy;liste</b><span>Als PDF</span></button></div>
     ${waffen().length ? '<button class="holotor" data-act="y-auf"><b>Technische Ansicht</b><span>Waffen als Zeichnung ansehen, zerlegen und umbauen</span></button>' : ''}${ausr().length ? '<button class="holotor werktor nurlap" data-act="p-auf"><b>Werkbank</b><span>Teile mit der Maus montieren und sortieren</span></button>' : ''}${waffen().length || ausr().length ? `${wertKarte()}` : ''}${offenAlle() ? `<button class="btn" data-act="e-zu">Magazine zuweisen: ${offenAlle()}</button>` : ''}${ohneBild().length ? `<button class="btn alt" data-act="o-auf">Ohne Bild: ${ohneBild().length}</button>` : ''}<button class="btn alt" data-act="i-auf">Artikel importieren</button>${ausr('waffe').some(montN) ? '<button class="btn alt" data-act="y-abbau">Teile abbauen</button>' : ''}`;
   if (airTab === 'werk') return werkView();
+  if (airTab.startsWith('wart')) return wartView();
+  if (airTab === 'bestand') return bestandView();
   if (airTab === 'abbau') return abbauView();
   if (airTab === 'holo') return holoView();
   if (airTab === 'ohne') return ohneView();
@@ -735,11 +741,12 @@ function airsoftView() {
     ${x.datum ? `<div class="feld"><small>Gekauft am</small>${esc(datum(x.datum))}</div>` : ''}
     <div class="feld"><small>Kaufpreis</small>${x.cent ? euro(x.cent) : 'Nicht eingetragen'}</div>
     ${x.text ? `<details class="text"><summary>Beschreibung</summary><div>${esc(x.text)}</div></details>` : ''}
+    ${wartKnopf(x)}
     ${montListe(x, 'intern')}<button class="btn" data-act="e-intern">+ Internals</button>
     ${montListe(x, '')}<button class="btn" data-act="e-umbau">+ Zubehör</button>${ausr('waffe').some(y => mont(y)[x.id]) ? `<button class="btn alt" data-act="y-abbau" data-id="${esc(x.id)}">Teile abbauen</button>` : ''}
     ${montListe(x, 'fest')}<button class="btn" data-act="e-fest">+ Magazine und Akkus</button>
     ${x.umbauten.length ? `<h2>Technische Änderungen · ${euro(umbauSumme(x))}</h2>${[...x.umbauten].sort((a, b) => b.datum.localeCompare(a.datum)).map(u => `<div class="row"><div class="grow">${esc(u.text)}<small>${esc(datum(u.datum))}</small></div><b>${euro(u.cent)}</b><button class="del" data-act="w-uweg" data-id="${esc(u.id)}" aria-label="Löschen">×</button></div>`).join('')}<button class="btn alt" data-act="e-ueber">Ins Zubehör übernehmen</button><div class="nach"></div>` : ''}
-    <button class="btn alt" data-act="w-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="w-weg">Löschen</button>`;
+    ${packWahl()}<button class="btn alt" data-act="k-waffe">Auf die Packliste</button><button class="btn alt" data-act="w-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="w-weg">Löschen</button>`;
   const alle = waffen(), arten = [...new Set([...WTYPEN, ...alle.map(wTyp)])].map(n => [n, alle.filter(x => wTyp(x) === n).length]).filter(a => a[1]);
   if (!arten.some(a => a[0] === wFilter)) wFilter = '';
   const l = alle.filter(x => !wFilter || wTyp(x) === wFilter).sort((SORT[db.wSort] || SORT.name)[1]);
@@ -769,8 +776,8 @@ async function waffeKlick(b) {
     if (a === 'w-abbruch') { tresor.entwurf = null; airTab = wId ? 'detail' : 'liste'; }
     if (a === 'w-uweg') { if (!confirm('Änderung löschen?')) return; await waffeSpeichern({ ...x, umbauten: x.umbauten.filter(u => u.id !== b.dataset.id) }); return render(); }
     if (a === 'w-weg') {
-      if (!confirm('Waffenkarte mit Fotos und Änderungen endgültig löschen? Montiertes Zubehör wird wieder frei.')) return;
-      await store('readwrite', s => s.delete(x.id)); save(); tresor.liste = tresor.liste.filter(y => y.id !== x.id); airTab = 'liste'; wId = null;
+      if (!confirm('Waffenkarte mit Fotos, Änderungen und Wartungsbuch endgültig löschen? Montiertes Zubehör wird wieder frei.')) return;
+      await store('readwrite', s => s.delete(x.id)); db.wartung = db.wartung.filter(y => y.waffe !== x.id); save(); tresor.liste = tresor.liste.filter(y => y.id !== x.id); airTab = 'liste'; wId = null;
     }
   } catch (e) { return alert('Das hat nicht geklappt. Es wurde nichts geändert.'); }
   render(); scrollTo(0, 0);
@@ -1111,19 +1118,13 @@ function ausrView() {
     return `${von ? pfad('e-vonwaffe', esc(von.name)) : pfad('e-liste', BTITEL[x.bereich])}<h1>${esc(x.name)}</h1>
       <div class="fotos">${x.fotos.map((f, i) => `<img src="${esc(f)}" data-voll="${i}" alt="Foto ${i + 1}">`).join('')}</div>
       ${haupt && komplett(x) ? `<div class="held"><p>Komplett mit Zubehör</p><div class="sum">${euro(komplett(x))}</div><p class="nach">${esc(x.name)} allein: <b>${euro(ePreis(x))}</b></p></div>` : ''}<div class="row"><div class="grow">Menge${!haupt && standText(x) && !montN(x) && !istFest(x) ? `<small>${standText(x)}</small>` : ''}${!haupt && montN(x) && !istFest(x) ? `<small>${frei(x)} frei</small>` : ''}</div>${stepper(x.anzahl, 'e-mminus', 'e-mplus', x.id, x.anzahl > montN(x), x.anzahl < 999)}</div><label class="sort">Kategorie<select id="ekat">${katAlle(x.bereich, x.typ)}</select></label>${istFest(x) ? `<h2>Gehört zu</h2>${umZeilen(x) || '<p>Trag zuerst eine Menge ein.</p>'}<div class="nach"></div>` : x.bereich === 'waffe' || x.bereich === 'kzub' ? feld('Montiert an', esc(montText(x)) || 'Gerade nirgends') : ''}${feld('Gekauft am', x.datum && esc(datum(x.datum)))}${feld(x.serie ? 'Wert' : 'Preis pro Stück', x.serie ? 'Serienteil, im Waffenpreis enthalten' : eStueck(x) ? euro(eStueck(x)) : '')}${feld('Preis insgesamt', ePreis(x) && x.anzahl > 1 ? euro(ePreis(x)) : '')}${feld('Notiz', esc(x.text))}
-      ${haupt ? montListe(x, '') + '<button class="btn" data-act="e-basis">+ Zubehör</button>' : ''}<button class="btn ${haupt ? 'alt' : ''}" data-act="e-pack">Auf die Packliste</button><button class="btn alt" data-act="e-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="e-weg">Löschen</button>`;
+      ${haupt ? montListe(x, '') + '<button class="btn" data-act="e-basis">+ Zubehör</button>' : ''}${packWahl()}<button class="btn ${haupt ? 'alt' : ''}" data-act="e-pack">Auf die Packliste</button><button class="btn alt" data-act="e-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="e-weg">Löschen</button>`;
   }
   const l = ausr(eBereich).sort(SORT.name[1]);
   return `${pfad('w-start', 'Start')}<h1>${BTITEL[eBereich]}</h1>${eBereich !== 'koerper' && eBereich !== 'kzub' ? '' : `<div class="tabs"><button data-act="e-koerper" class="${eBereich === 'koerper' ? 'on' : ''}">Hauptteile</button><button data-act="e-kzub" class="${eBereich === 'kzub' ? 'on' : ''}">Zubehör</button></div>`}
     ${eBereich === 'waffe' && !db.uebernommen && umbautenAlle().length ? `<div class="hinweis"><b>Technische Änderungen übernehmen</b><p>Bei deinen Waffen ${umbautenAlle().length === 1 ? 'steht 1 Eintrag, der' : 'stehen ' + umbautenAlle().length + ' Einträge, die'} ins Zubehör ${umbautenAlle().length === 1 ? 'kann' : 'können'}.</p><button class="btn" data-act="e-ueber">Auswählen und übernehmen</button></div>` : ''}<button class="btn" data-act="e-neu">+ ${NEU[eBereich] || 'Neues Zubehör'}</button>
     ${eBereich === 'waffe' && offenAlle() ? `<div class="hinweis"><b>Magazine und Akkus zuweisen</b><p>${anz(offenAlle(), 'Stück gehört', 'Stück gehören')} noch zu keiner Waffe.</p><button class="btn" data-act="e-zu">Jetzt zuweisen</button></div>` : ''}${eBereich === 'waffe' && anbauOffen().length ? `<div class="hinweis"><b>Anbauteile neu einteilen</b><p>${anz(anbauOffen().length, 'Teil liegt', 'Teile liegen')} noch unter Universal, Sturmgewehr oder Sniper.</p><button class="btn" data-act="e-anbau">Jetzt einteilen</button></div>` : ''}${eBereich === 'waffe' && l.some(offenUni) ? '<button class="btn alt" data-act="e-verteil">Internals aufteilen</button>' : ''}${alleKlappen(new Set(l.map(x => x.typ)).size)}${kats(eBereich).map(n => [n, l.filter(x => x.typ === n)]).filter(g => g[1].length).map(([n, g]) => { const s = summe(g.map(eBereich === 'koerper' ? komplett : ePreis)); return kategorie(eBereich + '|' + n, n, eBereich === 'koerper' ? anz(g.length, 'Teil', 'Teile') : g.length + ' Artikel · ' + summe(g.map(x => x.anzahl)) + ' Stück' + (g.some(offenN) ? ' · ' + summe(g.map(offenN)) + ' zuweisen' : '') + (n2 => n2 ? ' · ' + n2 + ' frei' : '')(summe(g.map(x => x.bereich === 'kzub' ? frei(x) : freiWert(x)))), s ? euro(s) : '', g.map(ausrZeile).join('')); }).join('') || `<p class="nach">${{ koerper: 'Hier kommen Plattenträger, Helm, Battlebelt und Kleidung rein. Zubehör montierst du dann daran.', kzub: 'Hier kommen Magazintaschen, Holster, Lampen und Patches rein. Schon eingetragene Teile holst du bei den Hauptteilen über „Teile verschieben“ hierher.', waffe: 'Hier kommen Magazine, Visiere, Akkus und anderes Zubehör rein.', technik: 'Hier kommen Kompressor, Chrono, Speedloader, Ladegeräte und Koffer rein.', verbrauch: 'Hier kommen BBs und Gas rein. Ihr Wert zählt nicht zum Gesamtwert.' }[eBereich]}</p>`}
-    ${l.length ? `<h2>Gesamt${eBereich === 'koerper' && l.some(traegtZub) ? ' mit Zubehör' : ''}: ${euro(summe(l.map(eBereich === 'koerper' ? komplett : ePreis)))}</h2><button class="btn alt" data-act="e-packalle">Alles auf die Packliste</button><button class="btn alt" data-act="e-schieb">Teile verschieben</button>` : ''}<button class="btn alt" data-act="e-kat">Kategorien verwalten</button>${eBereich === 'waffe' && db.uebernommen && umbautenAlle().length ? '<button class="btn alt" data-act="e-ueber">Technische Änderungen übernehmen</button>' : ''}`;
-}
-function aufPackliste(l) {
-  const neu = l.map(eName).filter(n => !db.airsoft.some(p => p.text === n));
-  neu.forEach(text => db.airsoft.push({ id: id(), text, ok: false }));
-  if (neu.length) save();
-  alert(neu.length ? neu.length + (neu.length === 1 ? ' Teil' : ' Teile') + ' auf die Packliste gesetzt.' : 'Steht schon auf der Packliste.');
+    ${l.length ? `<h2>Gesamt${eBereich === 'koerper' && l.some(traegtZub) ? ' mit Zubehör' : ''}: ${euro(summe(l.map(eBereich === 'koerper' ? komplett : ePreis)))}</h2>${packWahl()}<button class="btn alt" data-act="e-packalle">Alles auf die Packliste</button><button class="btn alt" data-act="e-schieb">Teile verschieben</button>` : ''}<button class="btn alt" data-act="e-kat">Kategorien verwalten</button>${eBereich === 'waffe' && db.uebernommen && umbautenAlle().length ? '<button class="btn alt" data-act="e-ueber">Technische Änderungen übernehmen</button>' : ''}`;
 }
 async function ausrKlick(b) {
   const a = b.dataset.act, x = ausr().find(x => x.id === eId);
@@ -1291,15 +1292,259 @@ async function importSubmit(form, f) {
   finally { knopf.disabled = false; }
 }
 
+// ---- Packlisten: Einträge liegen in db.airsoft, x.l nennt die Liste. Ohne x.l gehört der Eintrag zur ersten Liste ----
+const packListen = () => db.packl.length ? db.packl : [{ id: 'p0', name: 'Packliste' }];
+const packAkt = () => packListen().find(p => p.id === db.packAkt) || packListen()[0];
+const packVon = p => { const l = packListen(); return db.airsoft.filter(x => (l.some(q => q.id === x.l) ? x.l : l[0].id) === p.id); };
+const packStand = p => { const l = packVon(p); return l.length ? l.filter(x => x.ok).length + ' von ' + l.length + ' gepackt' : 'Noch leer'; };
+const packInfo = () => packListen().length > 1 ? packListen().length + ' Listen<br>' + esc(packAkt().name) + ': ' + packStand(packAkt()) : packStand(packAkt());
+const packWahl = () => packListen().length > 1 ? `<label class="sort">Packliste<select data-pziel>${packListen().map(p => `<option value="${esc(p.id)}" ${p === packAkt() ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : '';
+function packView() {
+  const p = packAkt(), alle = packListen(), l = packVon(p);
+  return `${pfad('w-start', 'Start')}<h1>${alle.length > 1 ? 'Packlisten' : esc(p.name)}</h1>
+    ${alle.length > 1 ? `<div class="chips" role="group" aria-label="Packliste wählen">${alle.map(q => `<button data-act="k-wahl" data-id="${esc(q.id)}" class="${q === p ? 'on' : ''}" aria-pressed="${q === p}">${esc(q.name)}<small>${packVon(q).length}</small></button>`).join('')}</div><h2>${esc(p.name)}</h2>` : ''}<p>${packStand(p)}</p>
+    <form data-form="airsoft"><input name="text" placeholder="Ausrüstung, z. B. Schutzbrille" required maxlength="100"><button class="btn">Zur Packliste</button></form>
+    ${l.map(x => `<div class="row"><label class="${x.ok ? 'done' : ''}"><input type="checkbox" data-check="${esc(x.id)}" ${x.ok ? 'checked' : ''}>${esc(x.text)}</label><button class="del" data-del="airsoft:${esc(x.id)}" aria-label="Löschen">×</button></div>`).join('')}
+    ${l.some(x => x.ok) ? '<button class="btn alt" data-act="reset">Alle Haken entfernen</button>' : ''}
+    <details class="text"><summary>+ Neue Packliste</summary><form data-form="k-neu"><input name="name" placeholder="Name, z. B. Halle" required maxlength="40"><label>Womit starten?<select name="von"><option value="">Leere Liste</option>${alle.filter(q => packVon(q).length).map(q => `<option value="${esc(q.id)}">Kopie von „${esc(q.name)}“</option>`).join('')}</select></label><button class="btn">Anlegen</button></form></details>
+    <details class="text"><summary>„${esc(p.name)}“ umbenennen oder löschen</summary><form data-form="k-name"><input name="name" placeholder="Name" value="${esc(p.name)}" required maxlength="40"><button class="btn">Umbenennen</button>${alle.length > 1 ? '<button type="button" class="btn alt weg" data-act="k-weg">Liste löschen</button>' : ''}</form></details>`;
+}
+const packFest = () => { if (!db.packl.length) db.packl = [{ id: 'p0', name: 'Packliste' }]; };
+function packKlick(b) {
+  const a = b.dataset.act, p = packAkt();
+  if (a === 'k-wahl') { db.packAkt = b.dataset.id; save(true); }
+  if (a === 'k-weg') {
+    const n = packVon(p).length;
+    if (!confirm('Packliste „' + p.name + '“' + (n ? ' mit ' + anz(n, 'Eintrag', 'Einträgen') : '') + ' löschen?')) return;
+    // Einträge ohne Zuordnung zuerst festschreiben, damit sie nicht in die nächste Liste rutschen
+    const weg = new Set(packVon(p).map(x => x.id)); db.airsoft = db.airsoft.filter(x => !weg.has(x.id)); db.packl = db.packl.filter(q => q.id !== p.id); db.packAkt = ''; save();
+  }
+  if (a === 'k-waffe') { const w = waffen().find(x => x.id === wId); return aufPackliste([w, ...ausr('waffe').filter(y => istFest(y) && mont(y)[w.id]).map(y => ({ name: y.name, anzahl: mont(y)[w.id] }))]); }
+  render(); if (a !== 'k-wahl') scrollTo(0, 0);
+}
+function packSubmit(art, f) {
+  const name = f.name.trim(), p = packAkt();
+  if (!name) return;
+  if (packListen().some(q => q.name.toLowerCase() === name.toLowerCase() && !(art === 'k-name' && q === p))) return alert('Eine Packliste mit diesem Namen gibt es schon.');
+  packFest();
+  if (art === 'k-name') db.packl.find(q => q.id === p.id).name = name;
+  else {
+    const neu = { id: id(), name }, von = packListen().find(q => q.id === f.von);
+    if (von) db.airsoft.push(...packVon(von).map(x => ({ id: id(), text: x.text, ok: false, l: neu.id })));
+    db.packl.push(neu); db.packAkt = neu.id;
+  }
+  save(); render(); scrollTo(0, 0);
+}
+function aufPackliste(l) {
+  const p = packAkt(), da = packVon(p), neu = l.map(eName).filter(n => !da.some(x => x.text === n)), wo = packListen().length > 1 ? '„' + p.name + '“' : 'die Packliste';
+  neu.forEach(text => db.airsoft.push({ id: id(), text, ok: false, l: p.id }));
+  if (neu.length) save();
+  alert(neu.length ? anz(neu.length, 'Teil', 'Teile') + ' auf ' + wo + ' gesetzt.' : 'Steht schon alles auf ' + (packListen().length > 1 ? wo : 'der Packliste') + '.');
+}
+
+// ---- Wartungsbuch: db.wartung = [{ id, waffe, datum, art, text, … }] ----
+const WART = { pflege: 'Gereinigt / gepflegt', tausch: 'Teil getauscht', messung: 'Joule gemessen', einstell: 'Eingestellt', defekt: 'Defekt', sonst: 'Sonstiges' };
+const WPUNKTE = { pflege: ['Lauf', 'Hop-Up', 'Innenleben', 'Schlitten / Verschluss', 'Magazine', 'Außen', 'Geschmiert'], einstell: ['Hop-Up', 'Visier / Optik', 'HPA-Druck', 'Abzug', 'Feuermodus'] };
+let wartW = '', wartVon = '', wartE = null;
+const wartZu = i => db.wartung.filter(x => x.waffe === i).sort((a, b) => b.datum.localeCompare(a.datum) || b.id.localeCompare(a.id));
+const wartName = x => (waffen().find(w => w.id === x.waffe) || { name: 'Gelöschte Waffe' }).name;
+// Eine Erinnerung gilt, bis dieselbe Arbeit an derselben Waffe später noch einmal eingetragen wird
+const wartGilt = x => x.faellig && !db.wartung.some(y => y !== x && y.waffe === x.waffe && y.art === x.art && (y.datum > x.datum || (y.datum === x.datum && y.id > x.id)));
+const wartFaellig = () => db.wartung.filter(x => wartGilt(x) && x.faellig <= heute() && waffen().some(w => w.id === x.waffe)).sort((a, b) => a.faellig.localeCompare(b.faellig));
+const wartDefekt = i => db.wartung.filter(x => x.art === 'defekt' && !x.erledigt && (i ? x.waffe === i : waffen().some(w => w.id === x.waffe)));
+const komma = (n, s) => n.toFixed(s).replace('.', ',');
+const zahl = s => /^\d{1,4}([.,]\d{1,3})?$/.test((s || '').trim()) ? parseFloat(s.trim().replace(',', '.')) : null;
+const messText = x => [x.joule && x.joule + ' J', x.ms && x.ms + ' m/s', x.bb && 'mit ' + x.bb + ' g'].filter(Boolean).join(' · ');
+const wartText = x => [(x.punkte || []).join(', '), x.art === 'tausch' && [x.alt, x.neu].filter(Boolean).join(' → '), x.art === 'messung' && messText(x), x.druck && x.druck, x.text].filter(Boolean).join(' · ');
+function wartKurz(i) {
+  const l = wartZu(i), p = l.find(x => x.art === 'pflege'), m = l.find(x => x.art === 'messung'), d = wartDefekt(i).length, f = wartFaellig().filter(x => x.waffe === i).length;
+  return !l.length ? 'Noch nichts eingetragen' : [d && `<span class="minus">${anz(d, 'Defekt', 'Defekte')} offen</span>`, f && '<span class="minus">Wartung fällig</span>', p && 'Gereinigt ' + datum(p.datum), m && m.joule && esc(m.joule) + ' J', !p && !m && anz(l.length, 'Eintrag', 'Einträge')].filter(Boolean).join(' · ');
+}
+const wartInfo = () => { const d = wartDefekt().length, f = wartFaellig().length; return [d && anz(d, 'Defekt', 'Defekte') + ' offen', f && f + ' fällig'].filter(Boolean).join('<br>') || (db.wartung.length ? anz(db.wartung.length, 'Eintrag', 'Einträge') : 'Pflege und Messungen'); };
+const wartHinweis = () => { const l = wartFaellig(); return l.length ? `<div class="hinweis"><b>Wartung fällig</b><p>${l.slice(0, 3).map(x => esc(wartName(x)) + ': ' + esc(WART[x.art]) + ', geplant für ' + datum(x.faellig)).join('<br>')}${l.length > 3 ? '<br>und ' + (l.length - 3) + ' weitere' : ''}</p><button class="btn" data-act="n-auf">Zum Wartungsbuch</button></div>` : ''; };
+const wartKnopf = x => `<button class="item w wartk" data-act="n-karte"><div class="wbild">${ico('wart')}</div><span>Wartungsbuch<small>${wartKurz(x.id)}</small></span></button>`;
+const wartZeile = (x, mitName) => `<button class="item w" data-act="n-zeig" data-id="${esc(x.id)}"><span>${mitName ? esc(wartName(x)) + ': ' : ''}${esc(WART[x.art])}${x.art === 'defekt' ? (x.erledigt ? ' <small class="plus">Repariert am ' + datum(x.erledigt) + '</small>' : ' <small class="minus">Offen</small>') : ''}<small>${esc(wartText(x))}</small>${wartGilt(x) ? `<small class="${x.faellig <= heute() ? 'minus' : ''}">Wieder fällig am ${datum(x.faellig)}</small>` : ''}</span><b><small>${datum(x.datum)}</small></b></button>`;
+function wartView() {
+  if (airTab === 'wartform') return wartForm();
+  const w = waffen().find(x => x.id === wartW);
+  if (w) {
+    const l = wartZu(w.id);
+    return `${wartVon ? pfad('n-zurueck', esc(w.name)) : pfad('n-auf', 'Wartungsbuch')}<h1>${wartVon ? 'Wartungsbuch' : esc(w.name)}</h1><button class="btn" data-act="n-neu">+ Eintrag</button>${l.length ? '<h2>Einträge</h2>' + l.map(x => wartZeile(x)).join('') : '<p class="nach">Noch nichts eingetragen.</p>'}`;
+  }
+  const d = wartDefekt(), f = wartFaellig(), l = waffen().sort(SORT.name[1]);
+  return `${pfad('w-start', 'Start')}<h1>Wartungsbuch</h1>${l.length ? '<button class="btn" data-act="n-neu">+ Eintrag</button>' : '<p>Leg zuerst eine Waffe an.</p>'}
+    ${d.length ? '<h2>Offene Defekte</h2>' + d.map(x => wartZeile(x, 1)).join('') : ''}${f.length ? '<h2>Fällig</h2>' + f.map(x => wartZeile(x, 1)).join('') : ''}
+    ${l.length ? '<h2>Waffen</h2>' + l.map(x => `<button class="item w" data-act="n-waffe" data-id="${esc(x.id)}">${x.fotos[0] ? `<img class="wbild" src="${esc(x.fotos[0])}" alt="">` : `<div class="wbild">${ico('airsoft')}</div>`}<span>${esc(x.name)}<small>${wartKurz(x.id)}</small></span></button>`).join('') : ''}`;
+}
+function wartForm() {
+  const e = wartE, da = db.wartung.some(x => x.id === e.id), p = WPUNKTE[e.art];
+  return `<h1>${da ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}</h1><div class="chips" role="group" aria-label="Art">${Object.entries(WART).map(([k, n]) => `<button type="button" data-act="n-art" data-art="${k}" class="${k === e.art ? 'on' : ''}" aria-pressed="${k === e.art}">${n}</button>`).join('')}</div>
+    <form data-form="n-eintrag"><label>Waffe<select name="waffe" required><option value="">Auswählen</option>${waffen().sort(SORT.name[1]).map(w => `<option value="${esc(w.id)}" ${w.id === e.waffe ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select></label>
+    <label>Datum<input name="datum" type="date" value="${esc(e.datum)}" required></label>
+    ${p ? `<div class="wahl">${p.map(n => `<div class="row"><label><input type="checkbox" name="punkte" value="${esc(n)}" ${(e.punkte || []).includes(n) ? 'checked' : ''}>${esc(n)}</label></div>`).join('')}</div>` : ''}
+    ${e.art === 'einstell' ? `<label>Wert (optional)<input name="druck" placeholder="z. B. 90 PSI" maxlength="40" value="${esc(e.druck || '')}"></label>` : ''}
+    ${e.art === 'tausch' ? `<label>Altes Teil (optional)<input name="alt" maxlength="80" value="${esc(e.alt || '')}"></label><label>Neues Teil<input name="neu" placeholder="z. B. Hop-Up-Gummi 60°" maxlength="80" value="${esc(e.neu || '')}" required></label><p>Das ist nur eine Notiz. Dein Zubehör und die Preise ändern sich dadurch nicht.</p>` : ''}
+    ${e.art === 'messung' ? `<div class="vier"><label>BB-Gewicht in g<input name="bb" inputmode="decimal" placeholder="z. B. 0,20" value="${esc(e.bb || '')}"></label><label>Geschwindigkeit in m/s<input name="ms" inputmode="decimal" placeholder="z. B. 98" value="${esc(e.ms || '')}"></label><label>Joule<input name="joule" inputmode="decimal" placeholder="wird berechnet" value="${esc(e.joule || '')}"></label></div><p>Lass Joule leer, dann rechnet die App es aus Gewicht und Geschwindigkeit aus.</p><div class="row"><label><input type="checkbox" name="tech" ${da ? '' : 'checked'}>In die technischen Daten übernehmen</label></div>` : ''}
+    <label>${e.art === 'defekt' ? 'Was ist kaputt?' : 'Notiz (optional)'}<textarea name="text" maxlength="1000" ${e.art === 'defekt' || e.art === 'sonst' ? 'required' : ''}>${esc(e.text || '')}</textarea></label>
+    ${e.art === 'defekt' ? (da ? `<label>Repariert am (leer = noch offen)<input name="erledigt" type="date" value="${esc(e.erledigt || '')}"></label>` : '') : `<label>Wieder fällig am (optional)<input name="faellig" type="date" value="${esc(e.faellig || '')}"></label>`}
+    <button class="btn">Speichern</button></form>${da && e.faellig ? '<button class="btn alt" data-act="n-kal">Termin in den Kalender</button>' : ''}<button class="btn alt" data-act="n-ab">Abbrechen</button>${da ? '<button class="btn alt weg" data-act="n-weg">Löschen</button>' : ''}`;
+}
+const wartLesen = () => { const F = new FormData($('[data-form=n-eintrag]')), f = Object.fromEntries(F); return { ...f, ...(WPUNKTE[wartE.art] ? { punkte: F.getAll('punkte') } : {}) }; };
+function wartKlick(b) {
+  const a = b.dataset.act;
+  if (a === 'n-auf') { wartW = wartVon = ''; airTab = 'wart'; }
+  if (a === 'n-waffe') { wartW = b.dataset.id; wartVon = ''; airTab = 'wart'; }
+  if (a === 'n-karte') { wartW = wartVon = wId; airTab = 'wart'; }
+  if (a === 'n-zurueck') { wId = wartVon; airTab = 'detail'; }
+  if (a === 'n-neu') { wartE = { id: id(), waffe: wartW, datum: heute(), art: 'pflege' }; airTab = 'wartform'; }
+  if (a === 'n-zeig') { wartE = { ...db.wartung.find(x => x.id === b.dataset.id) }; airTab = 'wartform'; }
+  if (a === 'n-art') { const { punkte, tech, ...f } = wartLesen(); wartE = { ...wartE, ...f, punkte: [], art: b.dataset.art }; const y = scrollY; render(); return scrollTo(0, y); }
+  if (a === 'n-kal') return termin(wartName(wartE) + ': ' + WART[wartE.art], wartE.faellig, 'Eintrag aus dem Wartungsbuch der Airsoft Kammer vom ' + datum(wartE.datum));
+  if (a === 'n-ab') { wartE = null; airTab = 'wart'; }
+  if (a === 'n-weg') { if (!confirm('Eintrag aus dem Wartungsbuch löschen?')) return; db.wartung = db.wartung.filter(x => x.id !== wartE.id); wartE = null; save(); airTab = 'wart'; }
+  render(); scrollTo(0, 0);
+}
+async function wartSubmit(form) {
+  const f = wartLesen(), art = wartE.art, w = waffen().find(x => x.id === f.waffe), x = { id: wartE.id, waffe: f.waffe, art, datum: f.datum, text: f.text.trim() };
+  if (!w || !f.datum) return;
+  if (f.punkte && f.punkte.length) x.punkte = f.punkte;
+  for (const k of ['druck', 'alt', 'neu']) if (f[k] && f[k].trim()) x[k] = f[k].trim();
+  if (f.faellig) { if (f.faellig <= f.datum) return alert('„Wieder fällig am“ muss nach dem Datum des Eintrags liegen.'); x.faellig = f.faellig; }
+  if (f.erledigt) { if (f.erledigt < f.datum) return alert('Repariert werden kann erst nach dem Defekt. Bitte prüf die beiden Daten.'); x.erledigt = f.erledigt; }
+  if (WPUNKTE[art] && !x.punkte && !x.text && !x.druck) return alert('Bitte mindestens einen Punkt ankreuzen oder eine Notiz schreiben.');
+  let tech = null;
+  if (art === 'messung') {
+    const n = {}; for (const [k, name] of [['bb', 'BB-Gewicht'], ['ms', 'Geschwindigkeit'], ['joule', 'Joule']]) { const s = (f[k] || '').replace(/\s*(g|j|m\/s)$/i, ''); if (s.trim() && !zahl(s)) return alert('Bitte bei „' + name + '“ eine Zahl eingeben.'); n[k] = zahl(s); }
+    if (!n.joule && !(n.bb && n.ms)) return alert('Bitte Joule eintragen, oder BB-Gewicht und Geschwindigkeit.');
+    if (!n.joule) n.joule = .5 * n.bb / 1000 * n.ms * n.ms;
+    x.joule = komma(n.joule, 2); if (n.bb) x.bb = komma(n.bb, 2); if (n.ms) x.ms = String(n.ms).replace('.', ',');
+    if (f.tech) tech = { ...(w.tech || {}), joule: x.joule, ...(x.bb ? { bb: x.bb } : {}) };
+  }
+  const knopf = form.querySelector('.btn'); if (knopf.disabled) return; knopf.disabled = true;
+  try { if (tech) await waffeSpeichern({ ...w, tech }); } catch (e) { knopf.disabled = false; return alert('Speichern hat nicht geklappt.'); }
+  if (!tresor.key) return;
+  db.wartung = [...db.wartung.filter(y => y.id !== x.id), x]; save();
+  if (!wartVon || wartVon !== x.waffe) { wartVon = ''; wartW = x.waffe; }
+  wartE = null; airTab = 'wart'; render(); scrollTo(0, 0);
+}
+
+// ---- Bestandsliste als PDF: wird ohne fremde Bibliothek direkt auf dem Gerät erzeugt ----
+const BEREICHE = { waffen: 'Waffen', waffe: 'Waffenzubehör', ausr: 'Ausrüstung', technik: 'Technik und Werkzeug', verbrauch: 'Verbrauch' };
+let best = { b: Object.keys(BEREICHE), bild: true, preis: true }, bestPdf = null, bestLauf = 0;
+const bestTeile = b => b === 'waffen' ? waffen() : b === 'ausr' ? [...ausr('koerper'), ...ausr('kzub')] : ausr(b);
+const bestWert = b => summe(bestTeile(b).map(b === 'waffen' ? wGesamt : ePreis));
+function bestandView() {
+  const da = Object.keys(BEREICHE).filter(b => bestTeile(b).length), alle = da.every(b => best.b.includes(b)), an = da.filter(b => best.b.includes(b)), haken = (k, n, klein, wert, o) => `<div class="row"><label><input type="checkbox" data-best="${k}" ${o ? 'checked' : ''}><div class="grow">${n}${klein ? `<small>${klein}</small>` : ''}</div></label>${wert ? `<b>${wert}</b>` : ''}</div>`;
+  const chips = (k, l) => `<div class="chips">${l.map(([v, n]) => `<button data-act="r-${k}" data-v="${v}" class="${+best[k] === v ? 'on' : ''}" aria-pressed="${+best[k] === v}">${n}</button>`).join('')}</div>`;
+  if (!da.length) return `${pfad('w-start', 'Start')}<h1>Bestandsliste</h1><p>Noch ist nichts eingetragen.</p>`;
+  return `${pfad('w-start', 'Start')}<h1>Bestandsliste</h1><p>Erstellt ein PDF zum Ausdrucken oder Aufheben, zum Beispiel für die Versicherung.</p>
+    <h2>Was soll rein?</h2><div class="liste">${haken('alles', 'Alles', '', '', alle)}${da.map(b => haken(b, BEREICHE[b], anz(bestTeile(b).length, 'Eintrag', 'Einträge') + (b === 'waffen' ? ', ohne montierte Teile' : ''), best.preis ? euro(bestWert(b)) : '', best.b.includes(b))).join('')}</div>
+    <h2>Bilder</h2>${chips('bild', [[1, 'Mit Bildern'], [0, 'Ohne Bilder']])}<h2>Preise</h2>${chips('preis', [[1, 'Mit Preisen'], [0, 'Ohne Preise']])}
+    ${an.includes('waffen') && !an.includes('waffe') && best.preis ? '<p class="nach">Montierte Teile gehören zum Waffenzubehör. Ohne diesen Bereich fehlen sie in der Summe.</p>' : ''}
+    ${bestPdf ? `<div class="hinweis nach"><b>PDF ist fertig</b><p>${anz(bestPdf.seiten, 'Seite', 'Seiten')}, ${bestPdf.file.size > 1e6 ? komma(bestPdf.file.size / 1e6, 1) + ' MB' : Math.ceil(bestPdf.file.size / 1e3) + ' KB'}. Das PDF ist nicht verschlüsselt. Leg es nicht öffentlich ab.</p><button class="btn" data-act="r-teilen">PDF speichern oder teilen</button></div>` : `<button class="btn" data-act="r-pdf" ${an.length ? '' : 'disabled'}>PDF erstellen</button>`}`;
+}
+async function bestandKlick(b) {
+  const a = b.dataset.act;
+  if (a === 'r-auf') { airTab = 'bestand'; bestPdf = null; render(); return scrollTo(0, 0); }
+  if (a === 'r-bild' || a === 'r-preis') { best[a.slice(2)] = b.dataset.v === '1'; bestNeu(); return; }
+  if (a === 'r-pdf') {
+    if (b.disabled) return;
+    const key = tresor.key, lauf = ++bestLauf; b.disabled = true; b.textContent = 'Wird erstellt …';
+    try {
+      const p = await bestandPdf(t => { if (b.isConnected) b.textContent = t; }, () => tresor.key === key && lauf === bestLauf);
+      if (!p || tresor.key !== key || lauf !== bestLauf) return;
+      bestPdf = p; if (airTab === 'bestand' && seite === 'airsoft') { const y = scrollY; render(); scrollTo(0, y); }
+    } catch (e) { if (b.isConnected) { b.disabled = false; b.textContent = 'PDF erstellen'; } alert('Das PDF ließ sich nicht erstellen.' + (best.bild ? ' Versuch es einmal ohne Bilder oder mit weniger Bereichen.' : '')); }
+    return;
+  }
+  if (a === 'r-teilen' && bestPdf) {
+    const { file } = bestPdf;
+    try {
+      if (!MAUS.matches && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else { const l = document.createElement('a'); l.href = URL.createObjectURL(file); l.download = file.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); }
+    } catch (e) { if (e.name !== 'AbortError') alert('Das Teilen hat nicht geklappt.'); }
+  }
+}
+function bestNeu() { bestPdf = null; bestLauf++; const y = scrollY; render(); scrollTo(0, y); }
+function bestHaken(k, an) { const alle = Object.keys(BEREICHE); best.b = k === 'alles' ? (an ? alle : []) : an ? [...best.b, k] : best.b.filter(x => x !== k); bestNeu(); }
+// Zeichenbreiten von Helvetica, normal und fett, ab Zeichen 32 (WinAnsi)
+const HELV = [[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,761,222,556,333,1000,556,556,333,1000,667,333,1000,761,611,761,761,222,222,333,333,350,556,1000,333,1000,500,333,944,761,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500], [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,761,278,556,500,1000,556,556,333,1000,667,333,1000,761,611,761,761,278,278,500,500,350,556,1000,333,1000,556,333,944,761,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]];
+const WINANSI = { '€': 128, '‚': 130, '„': 132, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '™': 153, '→': 62, '−': 45, '‑': 45, '″': 34, '′': 39 };
+const pdfZ = s => [...String(s).normalize('NFC')].map(c => { const n = WINANSI[c] || c.charCodeAt(0); return c.length > 1 || (n > 255) || (n > 126 && n < 160 && !WINANSI[c]) ? 63 : n < 32 ? 32 : n; });
+const pdfB = (s, g, f) => summe(pdfZ(s).map(n => HELV[f ? 1 : 0][n - 32] || 556)) * g / 1000;
+function pdfUmbruch(s, g, f, breite, max) {
+  const z = []; let a = '';
+  for (let w of String(s).split(/\s+/).filter(Boolean)) {
+    while (pdfB(w, g, f) > breite) { let n = w.length - 1; while (n > 1 && pdfB(w.slice(0, n), g, f) > breite) n--; if (a) { z.push(a); a = ''; } z.push(w.slice(0, n)); w = w.slice(n); }
+    if (a && pdfB(a + ' ' + w, g, f) > breite) { z.push(a); a = w; } else a = a ? a + ' ' + w : w;
+  }
+  if (a) z.push(a);
+  if (z.length > max) { z.length = max; let l = z[max - 1]; while (l && pdfB(l + ' …', g, f) > breite) l = l.slice(0, -1); z[max - 1] = l.trim() + ' …'; }
+  return z;
+}
+async function pdfBild(src, max) {
+  const im = new Image(); await new Promise((ok, nein) => { im.onload = ok; im.onerror = nein; im.src = src; });
+  const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  const d = { w: c.width, h: c.height, b: unb64(c.toDataURL('image/jpeg', .72).split(',')[1]) }; c.width = c.height = 0; return d;
+}
+async function bestandPdf(melde, gilt) {
+  const B = 595.28, H = 841.89, R = 42, UNTEN = 52, { bild, preis } = best, wahl = Object.keys(BEREICHE).filter(b => best.b.includes(b) && bestTeile(b).length), seitenL = [], bilder = [];
+  let s, y;
+  const neu = () => { s = { t: [], b: [] }; seitenL.push(s); y = H - 48; };
+  const hex = t => pdfZ(t).map(n => n.toString(16).padStart(2, '0')).join('');
+  const text = (t, x, yy, g, f, grau) => s.t.push(`BT ${grau ? '.4 .4 .4' : '0 0 0'} rg /F${f ? 2 : 1} ${g} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td <${hex(t)}> Tj ET`);
+  const rechts = (t, x, yy, g, f, grau) => text(t, x - pdfB(t, g, f), yy, g, f, grau);
+  const linie = (yy, d = .5, grau = .8) => s.t.push(`${grau} G ${d} w ${R} ${yy.toFixed(2)} m ${(B - R).toFixed(2)} ${yy.toFixed(2)} l S`);
+  const platz = h => { if (y - h < UNTEN) { neu(); return true; } return false; };
+  neu();
+  text('Bestandsliste', R, y - 14, 24, 1); y -= 34;
+  text('Stand ' + datum(heute()), R, y - 6, 11, 0, 1); y -= 30;
+  for (const b of wahl) { text(BEREICHE[b], R, y - 10, 11); rechts(anz(bestTeile(b).length, 'Eintrag', 'Einträge'), B - R - (preis ? 110 : 0), y - 10, 11, 0, 1); if (preis) rechts(euro(bestWert(b)), B - R, y - 10, 11); y -= 18; linie(y + 2); }
+  if (preis) { text('Gesamt', R, y - 14, 13, 1); rechts(euro(summe(wahl.map(bestWert))), B - R, y - 14, 13, 1); y -= 30; }
+  for (const z of preis ? pdfUmbruch('Kaufpreise, wie in der App eingetragen.' + (wahl.includes('waffen') ? ' Waffen stehen ohne montierte Teile, diese ' + (wahl.includes('waffe') ? 'sind beim Waffenzubehör aufgeführt.' : 'gehören zum Waffenzubehör und sind hier nicht enthalten.') : ''), 9, 0, B - 2 * R, 3) : []) { text(z, R, y - 4, 9, 0, 1); y -= 12; }
+  const N = summe(wahl.map(b => bestTeile(b).length)); let fertig = 0;
+  for (const b of wahl) {
+    const gross = b === 'waffen', bw = bild ? (gross ? 110 : 66) : 0, bh = bild ? (gross ? 78 : 48) : 0;
+    const gruppen = gross ? [['', waffen().sort(SORT.name[1])]] : (b === 'ausr' ? ['koerper', 'kzub'] : [b]).flatMap(k => kats(k).map(n => [n, ausr(k).filter(x => x.typ === n).sort(SORT.name[1])])).filter(g => g[1].length);
+    y -= 16; platz(90 + bh); text(BEREICHE[b], R, y - 14, 16, 1); if (preis) rechts(euro(bestWert(b)), B - R, y - 14, 12, 1); y -= 24; linie(y, 1.2, .2);
+    for (const [g, l] of gruppen) {
+      if (g) { platz(40 + bh); y -= 8; text(g, R, y - 11, 11, 1, 1); y -= 18; linie(y); }
+      for (const x of l) {
+        const tx = R + (bw ? bw + 12 : 0), pb = preis ? 92 : 0, tb = B - R - tx - pb, name = pdfUmbruch(x.name, 10.5, 1, tb, 3), m = gross ? '' : montText(x);
+        const unter = (gross ? [[wTyp(x), x.datum && 'gekauft ' + datum(x.datum), techText(x.tech || {})].filter(Boolean).join(' · '), umbauSumme(x) && preis ? 'davon technische Änderungen ' + euro(umbauSumme(x)) : '']
+          : [[(x.anzahl ? x.anzahl + ' Stück' : 'Menge offen') + (preis && x.anzahl > 1 && eStueck(x) ? ' je ' + euro(eStueck(x)) : ''), x.datum && 'gekauft ' + datum(x.datum)].filter(Boolean).join(' · '), m && 'an ' + m]).filter(Boolean).flatMap(t => pdfUmbruch(t, 9, 0, tb, 3));
+        const hoch = Math.max(bh, name.length * 13 + unter.length * 11.5) + 12;
+        platz(hoch); const oben = y - 6;
+        if (bw && (x.fotos || [])[0]) {
+          try { const d = await pdfBild(x.fotos[0], gross ? 460 : 280), k = Math.min(bw / d.w, bh / d.h), w = d.w * k, h = d.h * k; bilder.push(d); s.b.push(bilder.length); s.t.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${(R + (bw - w) / 2).toFixed(2)} ${(oben - h - (bh - h) / 2).toFixed(2)} cm /B${bilder.length} Do Q`); } catch (e) { text('Bild fehlt', R + 8, oben - bh / 2, 8, 0, 1); }
+          if (!gilt()) return null;
+        } else if (bw) text('Ohne Bild', R + 8, oben - bh / 2, 8, 0, 1);
+        let ty = oben - 10; for (const z of name) { text(z, tx, ty, 10.5, 1); ty -= 13; } for (const z of unter) { text(z, tx, ty, 9, 0, 1); ty -= 11.5; }
+        if (preis) { const c = gross ? wGesamt(x) : ePreis(x); rechts(x.serie ? 'Serienteil' : c ? euro(c) : 'ohne Preis', B - R, oben - 10, x.serie || !c ? 9 : 10.5, !x.serie && c, x.serie || !c); }
+        y -= hoch; linie(y); fertig++;
+        if (fertig % 10 === 0) { melde(fertig + ' von ' + N + ' …'); await new Promise(r => setTimeout(r)); if (!gilt()) return null; }
+      }
+    }
+  }
+  seitenL.forEach((q, i) => { s = q; text('Airsoft Kammer · Bestandsliste vom ' + datum(heute()), R, 28, 8, 0, 1); rechts('Seite ' + (i + 1) + ' von ' + seitenL.length, B - R, 28, 8, 0, 1); });
+  // Datei zusammensetzen: 1 Katalog, 2 Seitenbaum, 3 und 4 Schriften, dann Bilder, dann je Seite zwei Objekte
+  const teile = [], xr = []; let pos = 0; const enc = new TextEncoder(), dazu = t => { const u = typeof t === 'string' ? enc.encode(t) : t; teile.push(u); pos += u.length; }, nb = bilder.length, obj = (n, t) => { xr[n] = pos; dazu(n + ' 0 obj\n' + t + '\nendobj\n'); };
+  dazu('%PDF-1.4\n'); obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, `<</Type/Pages/Count ${seitenL.length}/Kids[${seitenL.map((q, i) => 5 + nb + i * 2 + ' 0 R').join(' ')}]>>`);
+  ['Helvetica', 'Helvetica-Bold'].forEach((n, i) => obj(3 + i, `<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`));
+  bilder.forEach((d, i) => { xr[5 + i] = pos; dazu(`${5 + i} 0 obj\n<</Type/XObject/Subtype/Image/Width ${d.w}/Height ${d.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.b.length}>>\nstream\n`); dazu(d.b); dazu('\nendstream\nendobj\n'); });
+  seitenL.forEach((q, i) => { const n = 5 + nb + i * 2, t = q.t.join('\n'); obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${B} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>${q.b.length ? '/XObject<<' + q.b.map(k => `/B${k} ${4 + k} 0 R`).join('') + '>>' : ''}>>/Contents ${n + 1} 0 R>>`); obj(n + 1, `<</Length ${t.length}>>\nstream\n${t}\nendstream`); });
+  const start = pos; dazu(`xref\n0 ${xr.length}\n0000000000 65535 f \n${xr.slice(1).map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${xr.length}/Root 1 0 R>>\nstartxref\n${start}\n%%EOF\n`);
+  return { seiten: seitenL.length, file: new File(teile, 'airsoft-bestandsliste-' + heute() + '.pdf', { type: 'application/pdf' }) };
+}
+
 // Neues Modul: hier einen Eintrag mit name, info (Kacheltext) und view (Inhalt) ergänzen.
 const module = {
   airsoft: {
     name: 'Start',
     info: () => packInfo() + '<br>' + wAnzahl(),
-    view: () => airTab !== 'pack' ? airsoftView() : `${pfad('w-start', 'Start')}<h1>Packliste</h1>
-      <form data-form="airsoft"><input name="text" placeholder="Ausrüstung, z. B. Schutzbrille" required maxlength="100"><button class="btn">Zur Packliste</button></form>
-      ${db.airsoft.map(x => `<div class="row"><label class="${x.ok ? 'done' : ''}"><input type="checkbox" data-check="${esc(x.id)}" ${x.ok ? 'checked' : ''}>${esc(x.text)}</label><button class="del" data-del="airsoft:${esc(x.id)}" aria-label="Löschen">×</button></div>`).join('') || '<p>Noch nichts eingetragen.</p>'}
-      ${db.airsoft.some(x => x.ok) ? '<button class="btn alt" data-act="reset">Alle Haken entfernen</button>' : ''}`
+    view: () => airTab === 'pack' ? packView() : airsoftView()
   }
 };
 // ---- Werkbank (nur Laptop): links das Lager, rechts Waffen oder Hauptteile; Teile lassen sich hin- und herziehen ----
@@ -2853,6 +3098,9 @@ document.addEventListener('click', e => {
   if ((b.dataset.act || '').startsWith('w-')) return waffeKlick(b);
   if ((b.dataset.act || '').startsWith('e-')) return ausrKlick(b);
   if ((b.dataset.act || '').startsWith('i-')) return importKlick(b);
+  if ((b.dataset.act || '').startsWith('k-')) return packKlick(b);
+  if ((b.dataset.act || '').startsWith('n-')) return wartKlick(b);
+  if ((b.dataset.act || '').startsWith('r-')) return bestandKlick(b);
   if ((b.dataset.act || '').startsWith('o-')) return ohneKlick(b);
   if ((b.dataset.act || '').startsWith('p-')) return werkKlick(b);
   if ((b.dataset.act || '').startsWith('y-')) return holoKlick(b);
@@ -2876,7 +3124,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'b-kal') { const m = mAus(mNr(jetzt()) + 1); return termin('Airsoft Kammer: Backup machen', m + '-01', 'In der Airsoft Kammer auf Mehr und dann auf Backup sichern tippen.', 'FREQ=MONTHLY;BYMONTHDAY=1'); }
   if (b.dataset.go) { const z = { waffen: 'liste', lager: 'ausr' }[b.dataset.go]; seite = z ? 'airsoft' : b.dataset.go; umz = null; airZurueck(); if (z) airTab = z; if (z === 'ausr') eBereich = 'waffe'; Object.assign(tresor, { ansicht: 'liste', id: null, entwurf: null }); render(); scrollTo(0, 0); }
   if (b.dataset.del && confirm('Eintrag löschen?')) { const [m, i] = b.dataset.del.split(':'); db[m] = db[m].filter(x => x.id !== i); save(); render(); }
-  if (b.dataset.act === 'reset') { db.airsoft.forEach(x => x.ok = false); save(); render(); }
+  if (b.dataset.act === 'reset') { packVon(packAkt()).forEach(x => x.ok = false); save(); render(); }
   if (b.dataset.act === 'export') exportieren();
   if (b.dataset.act === 'import') $('#datei').click();
 });
@@ -2887,6 +3135,8 @@ document.addEventListener('toggle', e => {
 }, true);
 document.addEventListener('change', async e => {
   if (e.target.dataset.check) { const x = db.airsoft.find(x => x.id === e.target.dataset.check); x.ok = e.target.checked; save(); render(); }
+  if (e.target.dataset.pziel !== undefined) { db.packAkt = e.target.value; save(true); return; }
+  if (e.target.dataset.best) return bestHaken(e.target.dataset.best, e.target.checked);
   if (e.target.dataset.mont) return umbauHaken(e.target);
   if (e.target.dataset.um !== undefined) return umlegen(e.target);
   if (e.target.id === 'ekatb') { eBereich = e.target.value; katEdit = null; return render(); }
@@ -2964,6 +3214,8 @@ document.addEventListener('submit', e => {
   if (e.target.dataset.form.startsWith('t-')) return tresorSubmit(e.target, f);
   if (e.target.dataset.form.startsWith('w-')) return waffeSubmit(e.target, f);
   if (e.target.dataset.form.startsWith('i-')) return importSubmit(e.target, f);
+  if (e.target.dataset.form.startsWith('k-')) return packSubmit(e.target.dataset.form, f);
+  if (e.target.dataset.form === 'n-eintrag') return wartSubmit(e.target);
   if (['e-ueber', 'e-schieb'].includes(e.target.dataset.form)) return sammelSubmit(e.target, f);
   if (e.target.dataset.form === 'e-verteil') return verteilSubmit(e.target);
   if (e.target.dataset.form === 'e-anbau') return anbauSubmit(e.target);
@@ -2973,7 +3225,7 @@ document.addEventListener('submit', e => {
   if (e.target.dataset.form === 'u-start') return umzugSubmit(e.target, f);
   const text = f.text.trim();
   if (!text) return;
-  if (e.target.dataset.form === 'airsoft') db.airsoft.push({ id: id(), text, ok: false });
+  if (e.target.dataset.form === 'airsoft') db.airsoft.push({ id: id(), text, ok: false, l: packAkt().id });
   save(); render();
 });
 render();
