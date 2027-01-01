@@ -190,7 +190,7 @@ body.tarn .spalte{background:color-mix(in srgb,var(--leiste) 62%,transparent)}
 .hbuehne{display:flex;flex-direction:column}#hbild{position:relative;flex:1;min-height:0;height:auto;touch-action:none}#hkarten{order:3;display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;flex:none}.hkarte{position:static;flex:none;width:220px;max-height:128px}#hlog{position:static;order:2;transform:none;margin:0 auto 8px;min-height:44px;flex:none}}
 .a,.b,.m,.f,.o{stroke-linejoin:round;stroke-linecap:round}.a{stroke:#e4e8dd;stroke-width:calc(var(--k)*1.7px)}.b{stroke:#d3d8cb;stroke-width:calc(var(--k)*1.05px)}.m{stroke:#959d8f;stroke-width:calc(var(--k)*.75px)}.f{stroke:#69726a;stroke-width:calc(var(--k)*.5px)}.o{stroke:none}.v *{stroke:#e0b25c;stroke-dasharray:6 4}.grob .f{display:none}
 #hzoom,.tt{transform-origin:0 0;transform-box:view-box;transition:transform .45s ease}.zieht #hzoom,.zieht .tt{transition:none}.tt.an .a{stroke:#f0c56e}.tt.an .b{stroke:#e0b25c}.tt.an .m{stroke:#b8914a}
-#hlinien path{fill:none;stroke:#7d8577;stroke-width:1}#hlinien circle{fill:#e0b25c}#hlinien .an{stroke:#e0b25c;stroke-width:1.500}.hkarte{cursor:pointer}.hkarte.an{border-color:#e0b25c}.hbuehne.ziel{box-shadow:inset 0 0 0 2px #e0b25c}
+#hlinien path{fill:none;stroke:#7d8577;stroke-width:1}#hlinien circle{fill:#e0b25c}#hlinien .an{stroke:#e0b25c;stroke-width:1.500}.hkarte .hring{justify-content:center;margin:4px 0 0}.hkarte .hring button{width:44px;height:40px;margin:0;border:1px solid #4a5349;border-radius:10px;background:#232923;color:#e4e8dd;font-size:20px}.hkarte .hring button:disabled{opacity:.35}#ringfeld[hidden]{display:none}@media (max-width:899px){.hkarte:has(.hring){max-height:176px}}.hkarte .hring i{min-width:88px;text-align:center;font-style:normal}.hkarte{cursor:pointer}.hkarte.an{border-color:#e0b25c}.hbuehne.ziel{box-shadow:inset 0 0 0 2px #e0b25c}
 .hlupe{position:absolute;right:12px;top:62px;z-index:1;display:flex;gap:6px}@media (min-width:900px){.hlupe{position:fixed;top:8px;right:238px;z-index:2}.hkarte span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}.hlupe button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #4a5349;border-radius:12px;background:#232923;color:#e4e8dd;font-size:16px;font-weight:600}
 .hstatus .teile{border-color:#4a5349}.hstatus .teile div{color:#b9c1b2}.hstatus .teile b{color:#e4e8dd}
 @media (prefers-reduced-motion:reduce){#hzoom,.tt{transition:none}}
@@ -871,6 +871,7 @@ const jeGattung = f => [f + ' Universal', ...WTYPEN.map(n => f + ' ' + n)];
 const katNeu = k => /^(griff & )?anbauteile$/i.test(k || '') ? ANBAU : /^internals$/i.test(k || '') ? INTERN : /^koffer & tasche$/i.test(k || '') ? 'Koffer & Futterale' : k;
 // Magazine und Akkus gehören fest zu einer Waffe. Ohne Waffe sind sie „noch zuzuweisen“ oder liegen bewusst im freien Lager (x.lager = Stück).
 const BICO = { waffe: 'zub', technik: 'technik', verbrauch: 'verbrauch' };
+const ROE = /r(oe|ö|o)dale/i;
 const NEU = { koerper: 'Neues Hauptteil', technik: 'Neues Gerät', verbrauch: 'Neuer Verbrauch' };
 const FESTE = ['Magazine', 'Akkus'];
 const istFest = x => x.bereich === 'waffe' && FESTE.includes(x.typ);
@@ -1167,7 +1168,7 @@ function ausrView() {
     return `<h1>${eId ? 'Bearbeiten' : NEU[e.bereich] || 'Neues Zubehör'}</h1><form data-form="e-teil">
       <input name="name" placeholder="Name / Modell" value="${esc(e.name)}" required maxlength="80">
       <select name="typ" aria-label="Kategorie">${kats(e.bereich).map(n => `<option ${n === e.typ ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      ${e.bereich === 'waffe' ? innenFelder(e) : ''}<label>Menge<input name="anzahl" type="number" inputmode="numeric" min="0" max="999" value="${e.anzahl}" required></label>
+      ${e.bereich === 'waffe' ? innenFelder(e) + `<label id="ringfeld" ${istRoe(e) ? '' : 'hidden'}>Zusätzliche Ringe<select name="ringe">${Array.from({ length: 10 }, (_, i) => `<option value="${i}" ${i === (e.ringe || 0) ? 'selected' : ''}>${roeText(i)}</option>`).join('')}</select></label>` : ''}<label>Menge<input name="anzahl" type="number" inputmode="numeric" min="0" max="999" value="${e.anzahl}" required></label>
       <label>Kaufdatum (optional)<input name="datum" type="date" value="${esc(e.datum)}"></label>
       <label>Preis pro Stück (optional)<input name="betrag" inputmode="decimal" placeholder="z. B. 89,90" value="${betragFeld(eStueck(e))}"></label>
       ${e.bereich === 'waffe' ? `<div class="row"><label><input type="checkbox" name="serie" ${e.serie ? 'checked' : ''}><div class="grow">Serienteil<small>War bei der Waffe dabei, zählt ohne eigenen Wert</small></div></label></div>` : ''}
@@ -1237,7 +1238,7 @@ async function ausrSubmit(form, f) {
   if (innenWerte(f) === null) return alert('Bitte bei der Lauflänge eine Zahl zwischen 50 und 700 eingeben, z. B. 455');
   knopf.disabled = true;
   try {
-    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), ...innenWerte(f), text: f.text.trim(), fotos: e.fotos };
+    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), ...innenWerte(f), ...(e.bereich === 'waffe' && ROE.test(name) && +f.ringe ? { ringe: +f.ringe } : {}), text: f.text.trim(), fotos: e.fotos };
     await waffeSpeichern(x); eBereich = x.bereich; eId = e.fuer ? null : x.id; tresor.entwurf = null; airTab = e.fuer ? 'umbau' : 'ausrdetail'; render(); scrollTo(0, 0);
   } catch (err) { alert('Speichern hat nicht geklappt.'); }
   finally { knopf.disabled = false; }
@@ -3211,6 +3212,15 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
   });
   const fGriff = fBild(() => { fo([[752, 380], [828, 380], [828, 440], [822, 462], [803, 497], [814, 505], [810, 512], [799, 515], [772, 568], [774, 585], [765, 592], [725, 584], [673, 571], [670, 562], [735, 458], [752, 440], [760, 420]], 6, 'poly', 'a'); fo([[757, 452], [806, 462], [762, 556], [695, 544]], 3, 'dunkel', 'm'); je(9, i => fl([[752 - i * 6.6, 462 + i * 9.6], [800 - i * 4.8, 472 + i * 9.6]], 'f')); fl([[677, 563], [724, 575], [768, 583]], 'm'); });
   const fLeitung = dx => () => { const d = z => z.map(([x, y]) => `${x + dx},${y}`), w = d([[-612, 182], [-632, 220], [-654, 242], [-677, 266]]), q = `M${w[0]}C${w[1]} ${w[2]} ${w[3]}`, e = d([[-677, 266]])[0]; o += `<path d="${q}" fill="none" stroke="#c9cfc2" stroke-width="5.4"/><path d="${q}" fill="none" stroke="#23282a" stroke-width="3.6"/><g transform="translate(${e}) rotate(134)">`; rr(-1, -4, 11, 8, 1, 'chrom', 'b'); rr(10, -3, 12, 6, 1, 'stahl', 'b'); li([[4, -4], [4, 4]], 'm'); o += '</g>'; };
+  // Originalschaft der MTW .308 nach Foto, Crane-Bauform
+  const cBild = f => foto(850.5, 238, f, .663);
+  const mtw308 = m => ({ ...m, basis: m.basis || m, teile: m.teile.map(t => t.slot === 'rohr' ? { ...t, f: cBild(() => { fr(400, 218, 492, 259, 2, 'rund', 'b'); fr(482, 214, 491, 262, 2, 'hell', 'b'); }) } : t.slot === 'stock' ? { ...t, f: cBild(() => {
+    fo([[428, 258], [444, 266], [438, 280], [420, 282]], 3, 'dunkel', 'b');
+    fo([[180, 284], [300, 284], [278, 330], [248, 346], [196, 390], [180, 400]], 4, 'hell', 'a'); fr(184, 300, 204, 364, 3, 'k', 'b'); fl([[192, 290], [222, 322]], 'b'); fl([[236, 332], [247, 346]], 'b'); fk(226, 329, 9, 'dunkel', 'b'); fk(226, 329, 4.5, 'k', 'm');
+    fo([[378, 283], [424, 282], [412, 306], [396, 306]], 3, 'flach', 'b'); fk(402, 297, 3, 'k', 'm'); fr(349, 311, 363, 323, 1, 'dunkel', 'b'); fo([[284, 351], [281, 341], [298, 302], [310, 284], [380, 284], [391, 298], [388, 313], [330, 314]], 4, 'hell', 'a'); fr(212, 296, 281, 305, 3, 'k', 'b');
+    fo([[178, 212], [436, 213], [444, 222], [441, 250], [430, 264], [421, 285], [178, 287]], 6, 'poly', 'a'); fl([[186, 224], [438, 225]], 'f'); fl([[186, 270], [426, 269]]); fl([[186, 278], [422, 277]], 'f');
+    fo([[157, 234], [160, 220], [170, 212], [182, 212], [184, 236], [183, 392], [178, 400], [167, 398], [158, 384]], 7, 'dunkel', 'a'); fl([[175, 218], [176, 392]], 'm'); je(13, i => fl([[160, 242 + i * 11], [170, 242 + i * 11]], 'f'));
+  }) } : t) });
   const forged = (m, { frac, serie, hera }) => ({ ...m, basis: m.basis || m, teile: [...(frac ? [] : [T('leitung', [-90, 120], fLeitung(hera ? 27 : 0))]), ...m.teile.map(t => t.slot === 'intern' && !frac ? { ...t, f: () => { nippel = false; t.f(); nippel = true; } } : t.slot === 'stock' && serie ? { ...t, f: fSchaft } : t.slot === 'griff' && !hera ? { ...t, f: fGriff } : t)] });
   const zub = (m, slot, n, dazu) => {
     if (slot === 'riser') return riser(n);
@@ -3223,7 +3233,17 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
     if (slot === 'sight') return halt(dazu || !/montage|mount/i.test(n) || /sharpaim/i.test(n) ? 'ohne' : 'ganz', zubehoer(m, slot, n));
     return zubehoer(m, slot, n);
   };
+  const roedale = n => () => {
+    const u = 1.13, R = 28.25, g = 149 * u, d = 22 * u, e = g + n * d;
+    po([[0, -13], [5, -15], [7, -24], [9, -24], [9, 24], [7, 24], [5, 15], [0, 13]], 'hell', 'b'); rr(6, -R, g - 6, 2 * R, 2, 'rund', 'a'); li([[18, -R + 1], [18, R - 1]], 'f');
+    [18, 41, 63].forEach(x => { rr(x * u, -R - 2, 14 * u, 2 * R + 4, 1.5, 'dunkel', 'b'); je(15, i => { const y = -R + 2 + i * 4; li([[x * u + 1.5, y], [(x + 14) * u - 1.5, y]], 'f'); }); });
+    je(n, i => { rr(g + i * d, -R, d, 2 * R, .6, 'rund', 'b'); li([[g + i * d + 3.4, -R + .8], [g + i * d + 3.4, R - .8]], 'f'); });
+    rr(e, -R, 8 * u, 2 * R, 2.5, 'dunkel', 'a'); li([[e + 3, -R + 1], [e + 3, R - 1]], 'm'); li([[10, -19], [e - 3, -19]], 'f');
+  };
+  // Spacer: Aluscheibe mit O-Ring, hält den Innenlauf in der Mitte
+  const spacer = x => { rr(x - 1, -23, 11, 46, 1.5, 'silber', 'b'); rr(x + 3, -24.5, 3.4, 49, 1.4, 'gummi', 'm'); rr(x + 1, -6.8, 15, 13.6, 1, 'chrom', 'b'); };
   const zubehoer = (m, slot, n) => {
+    if (slot === 'supp' && ROE.test(n)) return roedale(+(n.match(/#ringe(\d)/) || [0, 0])[1]);
     if (slot === 'frac') return frac(m);
     if (slot === 'sight' && (m.basis || m) === M.ssp5 && /red ?-?dot|reflex|\brmr/i.test(n) && !/zielfern|scope|lpvo|c[- ]?more/i.test(n)) return m.z.sight(n);
     const nf = (NEU[slot] || []).find(([r]) => r.test(n)); if (nf) return nf[1];
@@ -3372,10 +3392,15 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
   const boxTeil = (k, n) => { const a = o; o = ''; BOX[k](n); const s = o; o = a; return s; };
   const innenStab = (l, n) => { const alt = o, f = /carbon|schwarz/i.test(n) ? 'dunkel' : /messing|brass|gold/i.test(n) ? 'gold' : 'stahl'; o = ''; rr(0, -4.800, l, 9.6, .8, f, 'b'); rr(5, -4.800, 9, 3.4, .5, 'k', 'm'); [20.5, 23.5].forEach(x => rr(x, -4.800, 1.3, 3, .3, 'dunkel', 'm')); rr(l - 5, -4.800, 5, 9.6, .8, 'chrom', 'm'); li([[18, -2.6], [l - 8, -2.6]], 'f'); const s = o; o = alt; return s; };
   const DEFS = '<defs>' + Object.entries({ rund: ['#20251f', '#59625a', '#6b756b', '#3a423a', '#181c17'], flach: ['#3d453c', '#333a32', '#282e27'], hell: ['#5a645a', '#474f46'], dunkel: ['#262c25', '#1c211b'], poly: ['#363d35', '#242a23'], rot: ['#5e2724', '#a8433d', '#b8514a', '#6d2c28'], kupfer: ['#6b3f28', '#b87850', '#c78a60', '#75462d'], gold: ['#6a5527', '#b8954a', '#c9a75c', '#725b2a'], chrom: ['#aab2a7', '#c0c7bd', '#b2baaf', '#8f978c', '#858d82', '#878f84', '#7c8479', '#4a5149', '#2d342c', '#aab2a7'], trommel: ['#4c544b', '#8a9287', '#b7beb4', '#a9b1a6', '#828a7f', '#626a60', '#454c44', '#383f37', '#4f574e', '#838b80'], silber: ['#7d857b', '#a3ab9f', '#8b9388', '#6c746a'], stahl: ['#4b544c', '#aab3a8', '#b9c1b6', '#525b52'], blau: ['#1c3f70', '#3f7cc4', '#4f8dd6', '#214a82'], gruen: ['#1f5233', '#3f9a5d', '#4cab6b', '#24603c'], gelb: ['#7d5f12', '#d9b233', '#e8c450', '#8a6a18'], orange: ['#7a3a12', '#d97a2e', '#ea8d42', '#854218'], weiss: ['#b9bdbb', '#f4f6f3', '#ffffff', '#c3c7c5'], pink: ['#8a1f78', '#dd45c4', '#ee62d6', '#9a2687'], lila: ['#43306b', '#7d5fbd', '#8d70cc', '#4b3778'], gummi: ['#1b1d1f', '#3c4043', '#484c50', '#202326'], klar: ['#5d6a70', '#9db0b8', '#b3c5cc', '#6a787f'] }).map(([n, c]) => `<linearGradient id="tz-${n}" x1="0" y1="0" x2="0" y2="1">${c.map((q, i) => `<stop offset="${z(i / (c.length - 1) * 10) / 10}" stop-color="${q}"/>`).join('')}</linearGradient>`).join('') + '</defs>';
-  return { forged, fLeitung, innen, innenHop, boxTeil, nozzle: (() => { const a = o; o = ''; rr(-134, -14, 122, 28, 3, 'stahl', 'b'); li([[-126, -7], [-20, -7]], 'f'); const s = o; o = a; return s; })(), innenArten: IN.map(q => [q[0], q[1]]), innenStab, M, Z, zub, riserMm, bau, umbau, AR, magazin, ring: ringOrt, teil, versatz, DEFS, art: t => ({ Sniper: 'sniper', Pistole: 'pistole', Shotgun: 'flinte', Revolver: 'revolver', SMC: 'smc' }[t] || 'gewehr') };
+  return { spacer, forged, mtw308, fLeitung, innen, innenHop, boxTeil, nozzle: (() => { const a = o; o = ''; rr(-134, -14, 122, 28, 3, 'stahl', 'b'); li([[-126, -7], [-20, -7]], 'f'); const s = o; o = a; return s; })(), innenArten: IN.map(q => [q[0], q[1]]), innenStab, M, Z, zub, riserMm, bau, umbau, AR, magazin, ring: ringOrt, teil, versatz, DEFS, art: t => ({ Sniper: 'sniper', Pistole: 'pistole', Shotgun: 'flinte', Revolver: 'revolver', SMC: 'smc' }[t] || 'gewehr') };
 })();
 $('#tzdefs').innerHTML = `<svg width="0" height="0" style="position:absolute">${tz.DEFS}</svg>`;
 let H = null, holoWaffe = null;
+const istRoe = x => x.bereich === 'waffe' && ROE.test(x.name), roeLang = n => 157 + n * 22, roeText = n => (n ? anz(n, 'Ring', 'Ringe') : 'Nur Hauptkammer') + ', ca. ' + roeLang(n) + ' mm';
+async function holoRinge(id, d) {
+  const x = ausr().find(y => y.id === id); if (!x || !istRoe(x)) return; const n = Math.max(0, Math.min(9, (x.ringe || 0) + d)); if (n === (x.ringe || 0)) return;
+  await vieleSpeichern([{ ...x, ringe: n }]); if (!H || !$('#holo')) return; holoPanels(); holoLog(x.name + ': ' + roeText(n) + '.');
+}
 const HOLO_SLOTS = [['intern', /^internals/i], ['mag', /magazin/i], ['sight', /visier|optik|scope|red ?dot|holo/i], ['supp', /schalld|tracer|muzzle|flash ?hider/i], ['bipod', /zweibein|bipod/i], ['dummy', /dummy|attrappe/i], ['front', /front ?gri|hand ?stop|griffe? vorne/i], ['lamp', /lampe|licht/i], ['akku', /akku|lade/i], ['sling', /riemen|sling/i], ['hand', /hand ?guard|handschutz/i], ['rail', /schiene|rail/i], ['stock', /\bstock\b|schaft/i]];
 const holoSlot = x => /\bfrac\b|fixed rear air|air ?line connector/i.test(x.name) ? 'frac' : /runcam|scope ?cam|kamera/i.test(x.name) ? 'cam' : /\briser\b/i.test(x.name) ? 'riser' : /carbine ?(conversion )?kit/i.test(x.name) ? 'kit' : /druckschalter|pressure|remote ?switch|kabelschalter|cloud ?defensive/i.test(x.name) && !/lampe|light/i.test(x.name) ? 'switch' : /reptilia/i.test(x.name) || (/gei(s+|ß)el/i.test(x.name) && !/hand ?guard|handschutz|m-?lok|trigger|abzug|charging|ladehebel/i.test(x.name)) || (/scope ?mount|zielfernrohr-?montage|cantilever|montage ?ring|scope ?ring/i.test(x.name) && !/inkl/i.test(x.name)) ? 'mount' : /holster[ -]?adapter/i.test(x.name) ? 'holster' : /barrel ?nut|laufmutter/i.test(x.name) ? 'nut' : /outer ?barrel|außenlauf/i.test(x.name) ? 'lauf' : /invictus/i.test(x.name) ? 'hand' : /pistolengriff|magwell|h15 ?g/i.test(x.name) ? 'griff' : /mount plate|red ?dot platte|\bslide|schlitten/i.test(x.name) ? 'rail' : (HOLO_SLOTS.find(s => s[1].test(x.typ)) || HOLO_SLOTS.find(s => s[0] !== 'intern' && s[1].test(x.name)) || ['misc'])[0];
 // Fiktive Waffen: eigene Bauliste { ArtikelId: Stück } in db.fiktiv. Montage und Mengen im Lager bleiben unberührt.
@@ -3429,7 +3454,8 @@ function holoZeichnung(w) {
   if (R) {
     const zh = zollAus(h), zl = zollAus(l.find(x => holoSlot(x) === 'lauf' && zollAus(x))), gleich = (p, q) => Math.abs(p - q) < .5, art = quad ? 'quad' : h && ((inv && !(k === 'forge' && (!zh || gleich(zh, 13)))) || (zh && !gleich(zh, R.h))) ? 'mlok' : '', hand = art ? zh || (quad ? 7 : inv ? 13 : R.h) : R.h, lauf = zl && !gleich(zl, R.l) ? zl : 0;
     const um = tz.umbau(k, { hand, lauf, art, schaft: k === 'levar' || schaft === (k === 'forge' ? 'dd' : k) ? '' : schaft, griff: k === 'levar' ? '' : k === 'forge' ? (griff ? '' : 'serie') : griff, innen: sup && (lauf || R.l) < hand });
-    return k === 'forge' ? tz.forged(um, { frac: !!da('frac'), serie: !schaft, hera: !!griff }) : um;
+    const orig = !st || st.serie || /original|serie|crane|sopmod/i.test(st.name);
+    return k === 'forge' ? tz.forged(um, { frac: !!da('frac'), serie: orig || !schaft, hera: !!griff }) : k === 'mtw' && orig ? tz.mtw308(um) : um;
   }
   const art = quad || (k === 'fh1' && !mlok) ? 'quad' : 'mlok', hand = zollAus(h) || (art === 'quad' ? 4 : 13), lauf = zollAus(l.find(x => holoSlot(x) === 'lauf' && zollAus(x))) || (art === 'mlok' && hand > 10.8 ? 10.3 : hand + .8);
   return tz.bau(k, { hand, lauf, art, schaft, griff, innen: lauf < hand && sup });
@@ -3447,7 +3473,7 @@ function holoPanels() {
   const f = ausr('waffe').filter(x => holoFrei(x) > 0).sort((a, b) => a.typ.localeCompare(b.typ, 'de') || SORT.name[1](a, b)).filter(x => !s || (x.typ + ' ' + x.name).toLowerCase().includes(s));
   $('#hteile').innerHTML = f.map(x => `<div class="hteil" draggable="true" role="button" tabindex="0" data-holo="${esc(x.id)}">${teilBild(x)}<span>${esc(x.name)}<small>${esc(x.typ)} · ${holoFrei(x)} ${w.fiktiv ? 'da' : 'frei'}${esc(wo(x))}</small></span></div>`).join('') || '<p>Nichts frei.</p>';
   H.gruppen = holoGruppen(l); H.gz = H.roe ? innenListe(l).map(q => ({ slot: 'in:' + q.x.id, typ: q.art, t: [q.x] })) : H.gruppen;
-  $('#hkarten').innerHTML = H.gz.map((q, i) => `<div class="hkarte ${H.roe ? 'hinn' : ''}" data-g="${i}"><b>${esc(q.typ)}</b>${q.t.map(x => `<div>${H.roe ? innenKlein(x) : teilBild(x)}<span>${esc(x.name)}${holoN(x) > 1 ? ' ×' + holoN(x) : ''}</span><button data-act="y-ab" data-id="${esc(x.id)}" aria-label="${esc(x.name)} abbauen">×</button></div>`).join('')}</div>`).join('');
+  $('#hkarten').innerHTML = H.gz.map((q, i) => `<div class="hkarte ${H.roe ? 'hinn' : ''}" data-g="${i}"><b>${esc(q.typ)}</b>${q.t.map(x => `<div>${H.roe ? innenKlein(x) : teilBild(x)}<span>${esc(x.name)}${holoN(x) > 1 ? ' ×' + holoN(x) : ''}</span><button data-act="y-ab" data-id="${esc(x.id)}" aria-label="${esc(x.name)} abbauen">×</button></div>${istRoe(x) ? `<div class="hring"><button data-act="y-rminus" data-id="${esc(x.id)}" aria-label="Ein Ring weniger" ${x.ringe ? '' : 'disabled'}>−</button><i>${x.ringe ? anz(x.ringe, 'Ring', 'Ringe') : 'Keine Ringe'}</i><button data-act="y-rplus" data-id="${esc(x.id)}" aria-label="Ein Ring mehr" ${x.ringe >= 9 ? 'disabled' : ''}>+</button></div>` : ''}`).join('')}</div>`).join('');
   H.karten = [...document.querySelectorAll('.hkarte')];
   const wert = f => summe(l.filter(f).map(x => holoN(x) * eStueck(x))), t = w.tech || {}, basisWert = w.fiktiv ? w.grund : wGesamt(w);
   $('#hstatus').innerHTML = `<small>${w.fiktiv ? 'Fiktiv · Basis ' + esc(w.von) : 'Waffe'}</small><h2>${esc(w.name)}</h2><small>${esc(wTyp(w))}${t.antrieb ? ' · ' + esc(t.antrieb) : ''}${t.joule ? ' · ' + esc(t.joule) + ' J' : ''}</small><small>Gesamtwert</small><div class="hwert">${euro(holoWert(w))}</div>${zeilen([['Waffe', basisWert], ['Anbauteile', wert(x => !istIntern(x) && !istFest(x))], ['Internals', wert(istIntern)], ['Magazine', wert(x => istFest(x) && x.typ === 'Magazine')], ['Akkus', wert(x => istFest(x) && x.typ === 'Akkus')]])}<label class="hform">Zeichnung<b>${esc(HOLO_MODELLE[holoModell(w)])}</b><select id="hmodell"><option value="">Automatisch</option>${Object.entries(HOLO_MODELLE).map(([k, n]) => `<option value="${k}" ${(db.holoM || {})[w.id] === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
@@ -3460,7 +3486,7 @@ function holoZeichnen() {
   hat.forEach((g, slot) => {
     if (slot === 'innen') return;
     const zt = slot === 'riser' ? g.t.slice(0, 1) : g.t.filter(x => !/protector/i.test(x.name)); if (!zt.length) return;
-    const n = zt.map(x => x.name).join(' ') + (slot === 'supp' ? ' ' + g.t[0].typ : ''), z = tz.zub(m, slot, n, slot === 'dot' ? ['sight', 'mount'].map(s => hat.has(s) ? hat.get(s).t.map(x => x.name).join(' ') : '') : slot === 'sight' ? hat.has('mount') : slot === 'mount' && hat.has('sight') ? hat.get('sight').t.map(x => x.name).join(' ') : ''), a = holoAnker(slot); if (!z || (eigen(slot) && slot !== 'intern')) return;
+    const n = zt.map(x => x.name + (x.ringe ? ' #ringe' + x.ringe : '')).join(' ') + (slot === 'supp' ? ' ' + g.t[0].typ : ''), z = tz.zub(m, slot, n, slot === 'dot' ? ['sight', 'mount'].map(s => hat.has(s) ? hat.get(s).t.map(x => x.name).join(' ') : '') : slot === 'sight' ? hat.has('mount') : slot === 'mount' && hat.has('sight') ? hat.get('sight').t.map(x => x.name).join(' ') : ''), a = holoAnker(slot); if (!z || (eigen(slot) && slot !== 'intern')) return;
     const vor = (m.unter || {})[slot], stelle = vor ? l.findIndex(t => t.slot === vor) : -1;
     l.splice(stelle < 0 ? l.length : stelle, 0, { slot, neu: slot === 'intern' ? 'intern2' : slot, ex: holoEx(slot), s: `<g transform="translate(${a[0]} ${a[1]})${a[2] ? ' scale(1 -1)' : ''}">${tz.teil(z)}</g>` });
   });
@@ -3478,6 +3504,7 @@ function innenFelder(e) {
     <label id="innmm" ${lauf ? '' : 'hidden'}>Länge des Innenlaufs in mm<input name="mm" inputmode="numeric" maxlength="6" placeholder="${q.mm && lauf ? 'aus dem Namen: ' + q.mm : 'z. B. 455'}" value="${esc(e.mm || '')}"></label></div>`;
 }
 function innenZeigen() {
+  const rf = $('#ringfeld'); if (rf) rf.hidden = !ROE.test($('[data-form=e-teil]').elements.name.value);
   const f = $('[data-form=e-teil]'), d = $('#innfeld'); if (!d) return;
   const n = f.name.value !== undefined ? f.elements.name.value : '', auto = tz.innen(n), q = tz.innen(n, f.elements.innen.value), an = istIntern({ typ: f.elements.typ.value });
   d.hidden = !an; f.elements.innen.options[0].textContent = 'Automatisch' + (n.trim() ? ': ' + auto.art : ''); $('#innmm').hidden = !(an && q.k === 'lauf'); f.elements.mm.placeholder = q.k === 'lauf' && q.mm ? 'aus dem Namen: ' + q.mm : 'z. B. 455';
@@ -3545,7 +3572,7 @@ function holoInnen(l) {
   if (neu.length) for (const z of reihen.reverse()) { const h = Math.max(...z.map(a => a[3])); let x = (X0 + X1) / 2 - (summe(z.map(a => a[2])) + 26 * (z.length - 1)) / 2; for (const [t, s, w] of z) { t.ex = [x - t.b[0] * s, y - h / 2 - (t.b[1] + t.b[3]) / 2 * s, s]; x += w + 26; } y -= h + 24; }
   const c = (x, y, w, h, r) => `<rect fill="none" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="${r}"/>`;
   const ser = k => hat([k]) ? '' : `<g transform="translate(${K} 0)">${tz.innenHop(k, 'serie')}</g>`, blass = h308 ? ['zufuhr', 'hop', 'gummi', 'nub'].map(ser).join('') : '';
-  H.serie = `<g class="tt in ser" data-slot=""><g class="v" transform="translate(0 ${Y})">${hat(['lauf']) ? '' : c(K, -4.8, M - K, 9.6, 1)}${hat(['hop']) || h308 ? '' : c(K - (kurz ? 10 : 24), kurz ? -12 : -18, kurz ? 34 : 64, kurz ? 24 : 36, 4)}${hat(['duese', 'npas']) || liste.some(inf) || h308 || aeg ? '' : c(K - (kurz ? 50 : 26), -7, kurz ? 46 : 22, 14, 3)}${hat(['hpa', 'block', 'box']) ? '' : kurz ? c(Math.max(K - 100, ra[0] + 8), -14, Math.max(20, K - 18 - Math.max(K - 100, ra[0] + 8)), 28, 5) : c(K - (h308 ? 150 : 142), -20, 112, 40, 6)}</g></g>${blass ? `<g class="tt in ser auf blass" data-slot="">${blass}</g>` : ''}`;
+  H.serie = `<g class="tt in ser" data-slot=""><g class="v" transform="translate(0 ${Y})">${hat(['lauf']) ? '' : c(K, -4.8, M - K, 9.6, 1)}${hat(['hop']) || h308 ? '' : c(K - (kurz ? 10 : 24), kurz ? -12 : -18, kurz ? 34 : 64, kurz ? 24 : 36, 4)}${hat(['duese', 'npas']) || liste.some(inf) || h308 || aeg ? '' : c(K - (kurz ? 50 : 26), -7, kurz ? 46 : 22, 14, 3)}${hat(['hpa', 'block', 'box']) ? '' : kurz ? c(Math.max(K - 100, ra[0] + 8), -14, Math.max(20, K - 18 - Math.max(K - 100, ra[0] + 8)), 28, 5) : c(K - (h308 ? 150 : 142), -20, 112, 40, 6)}</g></g>${blass ? `<g class="tt in ser auf blass" data-slot="">${blass}</g>` : ''}`; const serie0 = H.serie;
   const Z = ['motor', 'zufuhr', 'hop', 'box', 'feder', 'raeder', 'hpa', 'duese', 'lauf', 'gummi', 'nub'], zi = q => kurz ? ['lauf', 'gummi', 'nub'].indexOf(q.k) : Z.indexOf(q.k) < 0 ? 99 : Z.indexOf(q.k); neu.sort((a, b) => zi(a) - zi(b));
   const noz = h308 && !hat(['duese', 'npas', 'hpa', 'box']) ? `<g opacity=".42" transform="translate(${K} 0) scale(.2825)">${tz.nozzle}</g>` : '';
   // Luftleitung zur Engine: bei der .308 ab Werk von hinten, bei der Forged durch den Griff oder mit FRAC von hinten
@@ -3553,6 +3580,10 @@ function holoInnen(l) {
     const x1 = en.b[0] + 2, hi = mo === 'mtw' || fr, x0 = hi ? fa[0] + 3 : -612 + (/hera|h15/i.test(holoTeile().filter(x => holoSlot(x) === 'griff').map(x => x.name).join()) ? 27 : 0), y0 = hi ? fa[1] : 182.3, fein = t => `<g style="--q:calc(var(--k)*.2825)"><g style="--k:var(--q)">${t}</g></g>`, d = hi ? `M${x0},${y0}C${x0 + (x1 - x0) * .55},${y0} ${x1 - (x1 - x0) * .55},${Y} ${x1},${Y}` : `M${x1},${Y}C${x1 - 42},${Y} ${x1 - 24},62 ${x1 - 36},96S${x0 + 17},150 ${x0 - .3},${y0 + .6}`;
     return `<path d="${d}" fill="none" stroke="#c9cfc2" stroke-width="5.4"/><path d="${d}" fill="none" stroke="#23282a" stroke-width="3.6"/>` + (!hi ? fein(tz.teil(tz.fLeitung(x0 + 612))) : fr ? '' : `<g transform="translate(${fa[0]} ${fa[1]})">${fein(tz.teil(tz.zub(H.m, 'frac', '')))}</g>`);
   })() : '';
+  // Spacer im Roedale: nur dort, wo der Innenlauf hinreicht
+  const roe = holoTeile().find(x => holoSlot(x) === 'supp' && istRoe(x)), ll = neu.find(t => t.k === 'lauf'), sx = H.m.a.supp[0], sp = roe && ll && !kurz ? [22 * mm, Math.min((roeLang(roe.ringe || 0) - 26) * mm, ll.b[2] - sx - 15)].filter((x, i) => sx + x + 15 <= ll.b[2] + 1 && (!i || x > 50 * mm)) : [];
+  const spacer = sp.length ? `<g transform="translate(${sx} 0)"><g style="--q:calc(var(--k)*.2825)"><g style="--k:var(--q)">${sp.map(x => tz.teil(() => tz.spacer(x))).join('')}</g></g></g>` : '';
+  if (spacer) H.serie = serie0 + `<g class="tt in ser auf" data-slot="">${spacer}</g>`;
   H.oben = h308 ? `<g class="tt in ser auf" data-slot="">${leit}${noz}<g transform="translate(${K} 0)">${tz.innenHop('kugeln')}<g${hat(['hop']) ? '' : ' opacity=".42"'}>${tz.innenHop('vorn')}</g></g></g>` : '';
   $('#hzoom').insertAdjacentHTML('beforeend', H.serie + neu.map(t => `<g class="tt in" data-slot="${esc(t.slot)}" data-zub>${t.s}</g>`).join(''));
   const g = neu.length ? [...$('#hzoom').children].slice(-neu.length) : []; $('#hzoom').insertAdjacentHTML('beforeend', H.oben); neu.forEach((q, i) => { q.g = g[i]; });
@@ -3703,6 +3734,7 @@ function holoKlick(b) {
   if (a === 'y-formweg') return $('#hform').remove();
   if (a === 'y-weg') { if (!confirm('„' + holoW().name + '“ löschen? Deine echten Waffen und Teile bleiben, wie sie sind.')) return; const f = holoF(); db.fiktiv = db.fiktiv.filter(x => x !== f); holoWaffe = f.basis; save(); H = null; return render(); }
   if (a === 'y-ab') return holoAb(b.dataset.id);
+  if (a === 'y-rminus' || a === 'y-rplus') return holoRinge(b.dataset.id, a === 'y-rplus' ? 1 : -1);
   if (a === 'y-groesser') return holoZoom(1.5);
   if (a === 'y-kleiner') return holoZoom(1 / 1.5);
   if (a === 'y-ganz') { H.z = 1; H.px = H.py = 0; return holoLage(); }
