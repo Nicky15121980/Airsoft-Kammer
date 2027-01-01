@@ -8,6 +8,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
+  if (e.request.cache === 'reload' && e.request.mode !== 'navigate') return; // Suche nach neuer Version: nur echtes Netz, nie der Speicher
   const da = () => caches.match(e.request, { ignoreSearch: true });
   const netz = fetch(e.request).then(async r => {
     if (r.ok) { const kopie = r.clone(), c = await caches.open(CACHE); await c.put(e.request, kopie).catch(() => {}); }
