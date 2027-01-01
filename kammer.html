@@ -190,7 +190,7 @@ body.tarn .spalte{background:color-mix(in srgb,var(--leiste) 62%,transparent)}
 .hbuehne{display:flex;flex-direction:column}#hbild{position:relative;flex:1;min-height:0;height:auto;touch-action:none}#hkarten{order:3;display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;flex:none}.hkarte{position:static;flex:none;width:220px;max-height:128px}#hlog{position:static;order:2;transform:none;margin:0 auto 8px;min-height:44px;flex:none}}
 .a,.b,.m,.f,.o{stroke-linejoin:round;stroke-linecap:round}.a{stroke:#e4e8dd;stroke-width:calc(var(--k)*1.7px)}.b{stroke:#d3d8cb;stroke-width:calc(var(--k)*1.05px)}.m{stroke:#959d8f;stroke-width:calc(var(--k)*.75px)}.f{stroke:#69726a;stroke-width:calc(var(--k)*.5px)}.o{stroke:none}.v *{stroke:#e0b25c;stroke-dasharray:6 4}.grob .f{display:none}
 #hzoom,.tt{transform-origin:0 0;transform-box:view-box;transition:transform .45s ease}.zieht #hzoom,.zieht .tt{transition:none}.tt.an .a{stroke:#f0c56e}.tt.an .b{stroke:#e0b25c}.tt.an .m{stroke:#b8914a}
-#hlinien path{fill:none;stroke:#7d8577;stroke-width:1}#hlinien circle{fill:#e0b25c}#hlinien .an{stroke:#e0b25c;stroke-width:1.500}.hkarte .hring{justify-content:center;margin:4px 0 0}.hkarte .hring button{width:44px;height:40px;margin:0;border:1px solid #4a5349;border-radius:10px;background:#232923;color:#e4e8dd;font-size:20px}.hkarte .hring button:disabled{opacity:.35}#ringfeld[hidden]{display:none}@media (max-width:899px){.hkarte:has(.hring){max-height:176px}}.hkarte .hring i{min-width:88px;text-align:center;font-style:normal}.hkarte{cursor:pointer}.hkarte.an{border-color:#e0b25c}.hbuehne.ziel{box-shadow:inset 0 0 0 2px #e0b25c}
+#hlinien path{fill:none;stroke:#7d8577;stroke-width:1}#hlinien circle{fill:#e0b25c}#hlinien .an{stroke:#e0b25c;stroke-width:1.500}.hkarte.hinn .wbild{flex:none;width:78px;height:60px;object-fit:contain;background:#fff;border-radius:8px}.hkarte .hring{justify-content:center;margin:4px 0 0}.hkarte .hring button{width:44px;height:40px;margin:0;border:1px solid #4a5349;border-radius:10px;background:#232923;color:#e4e8dd;font-size:20px}.hkarte .hring button:disabled{opacity:.35}#ringfeld[hidden]{display:none}@media (max-width:899px){.hkarte:has(.hring){max-height:176px}}.hkarte .hring i{min-width:88px;text-align:center;font-style:normal}.hkarte{cursor:pointer}.hkarte.an{border-color:#e0b25c}.hbuehne.ziel{box-shadow:inset 0 0 0 2px #e0b25c}
 .hlupe{position:absolute;right:12px;top:62px;z-index:1;display:flex;gap:6px}@media (min-width:900px){.hlupe{position:fixed;top:8px;right:238px;z-index:2}.hkarte span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}.hlupe button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #4a5349;border-radius:12px;background:#232923;color:#e4e8dd;font-size:16px;font-weight:600}
 .hstatus .teile{border-color:#4a5349}.hstatus .teile div{color:#b9c1b2}.hstatus .teile b{color:#e4e8dd}
 @media (prefers-reduced-motion:reduce){#hzoom,.tt{transition:none}}
@@ -891,7 +891,9 @@ function umzug(bereich, typ, name) {
   if (typ === 'Akku & Ladegerät') return /ladeger|lader\b|charger|safe ?bag|tester/i.test(name) ? ['technik', 'Ladegeräte'] : ['waffe', 'Akkus'];
   return [bereich, typ];
 }
+const istFrac = x => x.bereich === 'waffe' && /\bfrac\b|fixed rear air|air ?line connector/i.test(x.name || '');
 function umgezogen(y) {
+  if (y.art === 'ausr' && istFrac(y) && !/^Internals/.test(y.typ)) y = { ...y, typ: 'Internals Sturmgewehr' };
   if (y.art !== 'ausr' || y.v) return y;
   const [bereich, typ] = umzug(y.bereich, y.typ, y.name);
   return bereich === y.bereich ? { ...y, typ } : { ...y, bereich, typ, waffen: [], montiert: {} };
@@ -3324,6 +3326,9 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
     return { ganz: n => { const ohne = k => new RegExp('ohne ' + k, 'i').test(n); if (!ohne('Nozzle')) nozzle(farbe(n, 'rot')); shell(); if (!ohne('Feder')) feder(); kolben(); zylinder(); kabel(); schalter(); if (!ohne('Abzug')) abzug(); if (!ohne('Zahnrad')) raeder('stahl'); tappet(); }, feder: n => { feder(); const m = (n.match(/\bM\s?(\d{2,3})\b/i) || [])[1]; if (m) { rr(X(330) - 15, Y(265) - 6, 30, 12, 3, 'k', 'b'); wort('M' + m, X(330), Y(265) + 3.4, 9.5); } }, raeder: n => { raeder(farbe(n, 'gold')); tappet(); } };
   })();
   const IN = [
+    ['frac', 'Luftanschluss', /\bfrac\b|fixed rear air|air ?line connector/i, [150, 110], () => 40, () => {
+      o += '<g transform="translate(14 18) scale(2.4)"><g transform="rotate(-15)">'; rr(-26, -5, 27, 10, 1.2, 'chrom', 'a'); [-20, -14.5, -9].forEach(x => rr(x, -6, 2.6, 12, .8, 'stahl', 'm')); oval(-26, 0, 1.3, 3, 'k', 'm'); o += '</g>'; po([[-5.6, -28], [12, -28], [12, .3], [10, 3], [.7, 1.5], [-3.700, -12.5]], 'silber', 'a'); ci(4.5, -13, 3.1, 'dunkel', 'b'); ci(4.5, -13, 1.7, 'chrom', 'm'); o += '</g>';
+    }],
     ['lauf', 'Innenlauf', /tuning ?lauf|innenlauf|inner ?barrel|\bpräzisionslauf|\bbarrel\b(?!.*nut)|\blauf\b/i, [230, 50], n => { const l = [...n.matchAll(/(?<![\d.,])(\d{2,3})\s?mm/gi)].map(q => +q[1]).filter(q => q > 50); return l.length ? Math.max(...l) : +(n.match(/(?<![\d.,/-])([1-6]\d{2})(?![\d.,/-])/) || [])[1] || 0; }, n => {
       const f = /carbon|schwarz/i.test(n) ? 'dunkel' : /messing|brass|gold/i.test(n) ? 'gold' : 'stahl', d = (n.match(/6[.,]\d{1,2}/) || [])[0];
       po([[-112, -16], [-16, -16], [-24, -6], [-10, 4], [-20, 16], [-112, 16]], f, 'a'); po([[112, -16], [10, -16], [2, -6], [16, 4], [6, 16], [112, 16]], f, 'a');
@@ -3472,8 +3477,8 @@ function holoPanels() {
   const w = holoW(), l = holoTeile().sort(SORT.name[1]), wo = x => w.fiktiv && montN(x) ? ' · an ' + montText(x) : '', s = ($('#hsuche').value || '').trim().toLowerCase();
   const f = ausr('waffe').filter(x => holoFrei(x) > 0).sort((a, b) => a.typ.localeCompare(b.typ, 'de') || SORT.name[1](a, b)).filter(x => !s || (x.typ + ' ' + x.name).toLowerCase().includes(s));
   $('#hteile').innerHTML = f.map(x => `<div class="hteil" draggable="true" role="button" tabindex="0" data-holo="${esc(x.id)}">${teilBild(x)}<span>${esc(x.name)}<small>${esc(x.typ)} · ${holoFrei(x)} ${w.fiktiv ? 'da' : 'frei'}${esc(wo(x))}</small></span></div>`).join('') || '<p>Nichts frei.</p>';
-  H.gruppen = holoGruppen(l); H.gz = H.roe ? innenListe(l).map(q => ({ slot: 'in:' + q.x.id, typ: q.art, t: [q.x] })) : H.gruppen;
-  $('#hkarten').innerHTML = H.gz.map((q, i) => `<div class="hkarte ${H.roe ? 'hinn' : ''}" data-g="${i}"><b>${esc(q.typ)}</b>${q.t.map(x => `<div>${H.roe ? innenKlein(x) : teilBild(x)}<span>${esc(x.name)}${holoN(x) > 1 ? ' ×' + holoN(x) : ''}</span><button data-act="y-ab" data-id="${esc(x.id)}" aria-label="${esc(x.name)} abbauen">×</button></div>${istRoe(x) ? `<div class="hring"><button data-act="y-rminus" data-id="${esc(x.id)}" aria-label="Ein Ring weniger" ${x.ringe ? '' : 'disabled'}>−</button><i>${x.ringe ? anz(x.ringe, 'Ring', 'Ringe') : 'Keine Ringe'}</i><button data-act="y-rplus" data-id="${esc(x.id)}" aria-label="Ein Ring mehr" ${x.ringe >= 9 ? 'disabled' : ''}>+</button></div>` : ''}`).join('')}</div>`).join('');
+  H.gruppen = holoGruppen(l); H.gz = H.roe ? [...l.filter(istFrac).map(x => ({ slot: 'frac', typ: 'Luftanschluss', t: [x] })), ...innenListe(l).map(q => ({ slot: 'in:' + q.x.id, typ: q.art, t: [q.x] }))] : H.gruppen;
+  $('#hkarten').innerHTML = H.gz.map((q, i) => `<div class="hkarte ${H.roe ? 'hinn' : ''}" data-g="${i}"><b>${esc(q.typ)}</b>${q.t.map(x => `<div>${H.roe && !(x.fotos || [])[0] ? innenKlein(x) : teilBild(x)}<span>${esc(x.name)}${holoN(x) > 1 ? ' ×' + holoN(x) : ''}</span><button data-act="y-ab" data-id="${esc(x.id)}" aria-label="${esc(x.name)} abbauen">×</button></div>${istRoe(x) ? `<div class="hring"><button data-act="y-rminus" data-id="${esc(x.id)}" aria-label="Ein Ring weniger" ${x.ringe ? '' : 'disabled'}>−</button><i>${x.ringe ? anz(x.ringe, 'Ring', 'Ringe') : 'Keine Ringe'}</i><button data-act="y-rplus" data-id="${esc(x.id)}" aria-label="Ein Ring mehr" ${x.ringe >= 9 ? 'disabled' : ''}>+</button></div>` : ''}`).join('')}</div>`).join('');
   H.karten = [...document.querySelectorAll('.hkarte')];
   const wert = f => summe(l.filter(f).map(x => holoN(x) * eStueck(x))), t = w.tech || {}, basisWert = w.fiktiv ? w.grund : wGesamt(w);
   $('#hstatus').innerHTML = `<small>${w.fiktiv ? 'Fiktiv · Basis ' + esc(w.von) : 'Waffe'}</small><h2>${esc(w.name)}</h2><small>${esc(wTyp(w))}${t.antrieb ? ' · ' + esc(t.antrieb) : ''}${t.joule ? ' · ' + esc(t.joule) + ' J' : ''}</small><small>Gesamtwert</small><div class="hwert">${euro(holoWert(w))}</div>${zeilen([['Waffe', basisWert], ['Anbauteile', wert(x => !istIntern(x) && !istFest(x))], ['Internals', wert(istIntern)], ['Magazine', wert(x => istFest(x) && x.typ === 'Magazine')], ['Akkus', wert(x => istFest(x) && x.typ === 'Akkus')]])}<label class="hform">Zeichnung<b>${esc(HOLO_MODELLE[holoModell(w)])}</b><select id="hmodell"><option value="">Automatisch</option>${Object.entries(HOLO_MODELLE).map(([k, n]) => `<option value="${k}" ${(db.holoM || {})[w.id] === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
@@ -3483,7 +3488,8 @@ function holoPanels() {
 function holoZeichnen() {
   const m = H.m, hat = new Map(H.gruppen.map(g => [g.slot, { t: H.gruppen.filter(q => q.slot === g.slot).flatMap(q => q.t) }])), eigen = s => m.teile.some(t => t.slot === s);
   const l = m.teile.filter(t => !(t.slot === 'muendung' && hat.has('supp'))).map(t => ({ slot: t.slot, ex: t.ex, s: tz.teil(t.slot === 'mag' && hat.has('mag') && tz.magazin(m, hat.get('mag').t.map(x => x.name).join(' ')) || t.f) }));
-  hat.forEach((g, slot) => {
+  const folge = [...hat]; [['sight', 'mount'], ['sight', 'dot'], ['mount', 'dot']].forEach(([u, o]) => { const i = folge.findIndex(q => q[0] === u), k = folge.findIndex(q => q[0] === o); if (i > k && k >= 0) folge.splice(i, 0, ...folge.splice(k, 1)); });
+  folge.forEach(([slot, g]) => {
     if (slot === 'innen') return;
     const zt = slot === 'riser' ? g.t.slice(0, 1) : g.t.filter(x => !/protector/i.test(x.name)); if (!zt.length) return;
     const n = zt.map(x => x.name + (x.ringe ? ' #ringe' + x.ringe : '')).join(' ') + (slot === 'supp' ? ' ' + g.t[0].typ : ''), z = tz.zub(m, slot, n, slot === 'dot' ? ['sight', 'mount'].map(s => hat.has(s) ? hat.get(s).t.map(x => x.name).join(' ') : '') : slot === 'sight' ? hat.has('mount') : slot === 'mount' && hat.has('sight') ? hat.get('sight').t.map(x => x.name).join(' ') : ''), a = holoAnker(slot); if (!z || (eigen(slot) && slot !== 'intern')) return;
@@ -3500,7 +3506,7 @@ let holoRoe = 0;
 // Formular: Art des Internals und Lauflänge. Leer heißt: aus dem Namen gelesen
 function innenFelder(e) {
   const an = istIntern(e), q = tz.innen(e.name || '', e.innen, ''), lauf = an && q.k === 'lauf';
-  return `<div id="innfeld" class="innfeld" ${an ? '' : 'hidden'}><label>Art des Internals<select name="innen"><option value="">Automatisch${e.name ? ': ' + esc(tz.innen(e.name).art) : ''}</option>${tz.innenArten.filter(([k]) => k !== 'teil').sort((a, b) => a[1].localeCompare(b[1], 'de')).map(([k, n]) => `<option value="${k}" ${k === e.innen ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+  return `<div id="innfeld" class="innfeld" ${an ? '' : 'hidden'}><label>Art des Internals<select name="innen"><option value="">Automatisch${e.name ? ': ' + esc(tz.innen(e.name).art) : ''}</option>${tz.innenArten.filter(([k]) => !['teil', 'frac'].includes(k)).sort((a, b) => a[1].localeCompare(b[1], 'de')).map(([k, n]) => `<option value="${k}" ${k === e.innen ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
     <label id="innmm" ${lauf ? '' : 'hidden'}>Länge des Innenlaufs in mm<input name="mm" inputmode="numeric" maxlength="6" placeholder="${q.mm && lauf ? 'aus dem Namen: ' + q.mm : 'z. B. 455'}" value="${esc(e.mm || '')}"></label></div>`;
 }
 function innenZeigen() {
@@ -3525,7 +3531,7 @@ const holoAntrieb = l => {
   if (!a && ['mtw', 'forge'].includes(m)) return hat('box') ? [] : [['hpa-antrieb', 'Wolverine Inferno']];
   return (/AEG/.test(a || '') && /^Sturmgewehr/.test(wTyp(w)) && m !== 'levar') || (!a && ['ssr4', 'fh1', 'fh2'].includes(m)) ? [...(hat('box') ? [] : [['aeg-box', 'Gearbox Serie']]), ...(hat('motor') ? [] : [['aeg-motor', 'Motor Serie']])] : [];
 };
-const holoRoeText = () => { const n = holoTeile().filter(istInnen).length; return n ? [...Object.values(H.lauf || {}).map(s => 'Innenlauf ' + s), anz(n, 'Internal', 'Internals') + ' farbig, Serienteile blass oder gestrichelt', ...(H.ant ? [H.ant] : [])].join('. ') + '.' : 'Noch keine Internals verbaut. Blass oder gestrichelt siehst du die Serienteile.' + (H.ant ? ' ' + H.ant + '.' : ''); };
+const holoRoeText = () => { const n = holoTeile().filter(x => istInnen(x) || istFrac(x)).length; return n ? [...Object.values(H.lauf || {}).map(s => 'Innenlauf ' + s), anz(n, 'Internal', 'Internals') + ' farbig, Serienteile blass oder gestrichelt', ...(H.ant ? [H.ant] : [])].join('. ') + '.' : 'Noch keine Internals verbaut. Blass oder gestrichelt siehst du die Serienteile.' + (H.ant ? ' ' + H.ant + '.' : ''); };
 // Strichstärke: kleine Teile bekommen feinere Linien
 const innenK = (t, s, exp) => { const f = !exp && t.fr ? t.fr : t.f * (exp ? t.ex[2] : 1), px = (!exp && t.fr ? 150 : t.nb) * f * s; return Math.max(.62, Math.min(1.7, s)) / s / f * Math.min(1, Math.max(.28, px / 120)); };
 // Auf dem Handy rückt Röntgen gleich nah an die Internals heran, „Ganz“ zeigt wieder die ganze Waffe
