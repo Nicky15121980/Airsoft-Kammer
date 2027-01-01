@@ -266,7 +266,7 @@ body.login main>p,body.login main>form>label{color:var(--text)}
 @media (min-width:900px){.vtext{padding:12px 6vw 0}.vtext h2{font-size:46px}}@media (max-height:500px){.vseite{padding:12px 0 14px}.vtext{position:absolute;padding-left:max(20px,env(safe-area-inset-left));bottom:14px;max-width:46vw}.vseite{position:relative;grid-template-rows:minmax(0,1fr)}.vtext h2{font-size:24px;margin-bottom:4px}.vwerte b{font-size:16px}.vfuss{justify-content:flex-end}}
 #vkarte{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:rgba(6,7,8,.86)}#vkarte[hidden]{display:none}#vkarte img{min-height:0;max-width:100%;flex:0 1 auto;border-radius:18px;box-shadow:0 20px 60px #000}#vkarte .zwei{flex:none;display:grid;grid-template-columns:1fr 1.5fr;gap:10px;width:100%;max-width:440px}#vkarte .btn{margin:0}
 .in{opacity:0;pointer-events:none}.tt,.vt{transition:transform .45s ease,opacity .3s ease}.vt{transition:transform .6s cubic-bezier(.2,.8,.25,1),opacity .35s ease}.roe>:not(.in){opacity:.2}.roe>.in,.exp>.in{opacity:1;pointer-events:auto}.exp>.ser,.roe>.ser{pointer-events:none}.exp>.ser{opacity:0}.roe>.ser{opacity:.75}.ser rect{stroke-width:calc(var(--k)*1.100px)}.exp.roe>:not(.in){opacity:.45}
-.inb{--k:1.500;display:block;width:100%;height:100%}.wzeich{padding:4px;background:#1a1e1a}.holo .wzeich,.hteil .wzeich{padding:3px}.hinn .inb{flex:none;width:92px;height:46px}.hinn>div{align-items:center}.hinn .inb{width:78px}.hinn span{hyphens:auto;-webkit-hyphens:auto}@media (max-width:899px){.hkarte.hinn{width:262px}}
+.inb{--k:1.500;display:block;width:100%;height:100%}.wzeich{padding:4px;background:#1a1e1a}.holo .wzeich,.hteil .wzeich{padding:3px}.hinn .inb{flex:none;width:92px;height:46px}.inzeile{display:flex;align-items:center;gap:14px}.inzeile .inb{flex:none;width:110px;height:56px}.innfeld{display:grid;gap:12px}.innfeld[hidden],.innfeld [hidden]{display:none}.hinn>div{align-items:center}.hinn .inb{width:78px}.hinn span{hyphens:auto;-webkit-hyphens:auto}@media (max-width:899px){.hkarte.hinn{width:262px}}
 @media (max-width:480px){.vfuss{gap:6px}.vfuss button{padding:0 10px;font-size:14px;min-width:40px}}
 @media (prefers-reduced-motion:reduce){.vz,.vt,.tt{transition:none}}
 </style>
@@ -1167,7 +1167,7 @@ function ausrView() {
     return `<h1>${eId ? 'Bearbeiten' : NEU[e.bereich] || 'Neues Zubehör'}</h1><form data-form="e-teil">
       <input name="name" placeholder="Name / Modell" value="${esc(e.name)}" required maxlength="80">
       <select name="typ" aria-label="Kategorie">${kats(e.bereich).map(n => `<option ${n === e.typ ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      <label>Menge<input name="anzahl" type="number" inputmode="numeric" min="0" max="999" value="${e.anzahl}" required></label>
+      ${e.bereich === 'waffe' ? innenFelder(e) : ''}<label>Menge<input name="anzahl" type="number" inputmode="numeric" min="0" max="999" value="${e.anzahl}" required></label>
       <label>Kaufdatum (optional)<input name="datum" type="date" value="${esc(e.datum)}"></label>
       <label>Preis pro Stück (optional)<input name="betrag" inputmode="decimal" placeholder="z. B. 89,90" value="${betragFeld(eStueck(e))}"></label>
       ${e.bereich === 'waffe' ? `<div class="row"><label><input type="checkbox" name="serie" ${e.serie ? 'checked' : ''}><div class="grow">Serienteil<small>War bei der Waffe dabei, zählt ohne eigenen Wert</small></div></label></div>` : ''}
@@ -1178,10 +1178,10 @@ function ausrView() {
   }
   const x = airTab === 'ausrdetail' && ausr().find(x => x.id === eId), feld = (n, v) => v ? `<div class="feld"><small>${n}</small>${v}</div>` : '';
   if (x) {
-    const von = eVon && basis(eVon), haupt = x.bereich === 'koerper';
+    const von = eVon && basis(eVon), haupt = x.bereich === 'koerper', inn = istInnen(x) && innenVon(x);
     return `${von ? pfad('e-vonwaffe', esc(von.name)) : pfad('e-liste', BTITEL[x.bereich])}<h1>${esc(x.name)}</h1>
       <div class="fotos">${x.fotos.map((f, i) => `<img src="${esc(f)}" data-voll="${i}" alt="Foto ${i + 1}">`).join('')}</div>
-      ${haupt && komplett(x) ? `<div class="held"><p>Komplett mit Zubehör</p><div class="sum">${euro(komplett(x))}</div><p class="nach">${esc(x.name)} allein: <b>${euro(ePreis(x))}</b></p></div>` : ''}<div class="row"><div class="grow">Menge${!haupt && standText(x) && !montN(x) && !istFest(x) ? `<small>${standText(x)}</small>` : ''}${!haupt && montN(x) && !istFest(x) ? `<small>${frei(x)} frei</small>` : ''}</div>${stepper(x.anzahl, 'e-mminus', 'e-mplus', x.id, x.anzahl > montN(x), x.anzahl < 999)}</div><label class="sort">Kategorie<select id="ekat">${katAlle(x.bereich, x.typ)}</select></label>${istFest(x) ? `<h2>Gehört zu</h2>${umZeilen(x) || '<p>Trag zuerst eine Menge ein.</p>'}<div class="nach"></div>` : x.bereich === 'waffe' || x.bereich === 'kzub' ? feld('Montiert an', esc(montText(x)) || 'Gerade nirgends') : ''}${feld('Gekauft am', x.datum && esc(datum(x.datum)))}${feld(x.serie ? 'Wert' : 'Preis pro Stück', x.serie ? 'Serienteil, im Waffenpreis enthalten' : eStueck(x) ? euro(eStueck(x)) : '')}${feld('Preis insgesamt', ePreis(x) && x.anzahl > 1 ? euro(ePreis(x)) : '')}${feld('Notiz', esc(x.text))}
+      ${haupt && komplett(x) ? `<div class="held"><p>Komplett mit Zubehör</p><div class="sum">${euro(komplett(x))}</div><p class="nach">${esc(x.name)} allein: <b>${euro(ePreis(x))}</b></p></div>` : ''}<div class="row"><div class="grow">Menge${!haupt && standText(x) && !montN(x) && !istFest(x) ? `<small>${standText(x)}</small>` : ''}${!haupt && montN(x) && !istFest(x) ? `<small>${frei(x)} frei</small>` : ''}</div>${stepper(x.anzahl, 'e-mminus', 'e-mplus', x.id, x.anzahl > montN(x), x.anzahl < 999)}</div><label class="sort">Kategorie<select id="ekat">${katAlle(x.bereich, x.typ)}</select></label>${istFest(x) ? `<h2>Gehört zu</h2>${umZeilen(x) || '<p>Trag zuerst eine Menge ein.</p>'}<div class="nach"></div>` : x.bereich === 'waffe' || x.bereich === 'kzub' ? feld('Montiert an', esc(montText(x)) || 'Gerade nirgends') : ''}${feld('Gekauft am', x.datum && esc(datum(x.datum)))}${feld(x.serie ? 'Wert' : 'Preis pro Stück', x.serie ? 'Serienteil, im Waffenpreis enthalten' : eStueck(x) ? euro(eStueck(x)) : '')}${feld('Preis insgesamt', ePreis(x) && x.anzahl > 1 ? euro(ePreis(x)) : '')}${inn ? feld('In der Zeichnung', `<span class="inzeile">${innenKlein(x)}<span>${esc(inn.art)}${inn.k === 'lauf' ? inn.mm ? ', ' + inn.mm + ' mm lang' : '<br>Länge fehlt, trag sie unter Bearbeiten ein' : ''}</span></span>`) : ''}${feld('Notiz', esc(x.text))}
       ${haupt ? montListe(x, '') + '<button class="btn" data-act="e-basis">+ Zubehör</button>' : ''}${packWahl()}<button class="btn ${haupt ? 'alt' : ''}" data-act="e-pack">Auf die Packliste</button><button class="btn alt" data-act="e-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="e-weg">Löschen</button>`;
   }
   const l = ausr(eBereich).sort(SORT.name[1]);
@@ -1234,9 +1234,10 @@ async function ausrSubmit(form, f) {
   if (serie && centOderLeer(f.betrag) !== 0 && (f.betrag || '').trim() && !confirm('Serienteile haben keinen eigenen Wert. Den eingetragenen Preis entfernen?')) return;
   const anzahl = Math.max(0, Math.round(+f.anzahl) || 0), belegt = summe(Object.values(e.montiert));
   if (anzahl < belegt) return alert('Davon sind ' + belegt + ' montiert. Bau erst welche ab, dann kannst du die Menge verringern.');
+  if (innenWerte(f) === null) return alert('Bitte bei der Lauflänge eine Zahl zwischen 50 und 700 eingeben, z. B. 455');
   knopf.disabled = true;
   try {
-    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), text: f.text.trim(), fotos: e.fotos };
+    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), ...innenWerte(f), text: f.text.trim(), fotos: e.fotos };
     await waffeSpeichern(x); eBereich = x.bereich; eId = e.fuer ? null : x.id; tresor.entwurf = null; airTab = e.fuer ? 'umbau' : 'ausrdetail'; render(); scrollTo(0, 0);
   } catch (err) { alert('Speichern hat nicht geklappt.'); }
   finally { knopf.disabled = false; }
@@ -3231,7 +3232,7 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
   const grad = n => (n.match(/(\d{2})\s?(?:°|grad)/i) || [])[1];
   const zahnrad = (x, y, r, n, f = 'stahl') => { let d = ''; je(n * 2, i => { const a = i * Math.PI / n, a2 = a + Math.PI / n * .55, q = i % 2 ? r : r * .86; d += `${i ? 'L' : 'M'}${z(x + q * Math.cos(a))},${z(y + q * Math.sin(a))}L${z(x + q * Math.cos(a2))},${z(y + q * Math.sin(a2))}`; }); pa(d + 'Z', f, 'b'); ci(x, y, r * .62, 'dunkel', 'm'); je(5, i => ci(x + r * .4 * Math.cos(i * 1.2566), y + r * .4 * Math.sin(i * 1.2566), r * .1, 'k', 'm')); ci(x, y, r * .17, 'hell', 'b'); };
   const IN = [
-    ['lauf', 'Innenlauf', /tuning ?lauf|innenlauf|inner ?barrel|\bpräzisionslauf|\bbarrel\b(?!.*nut)|\blauf\b/i, [230, 50], n => Math.max(0, ...[...n.matchAll(/(?<![\d.,])(\d{2,3})\s?mm/gi)].map(q => +q[1]).filter(q => q > 50)), n => {
+    ['lauf', 'Innenlauf', /tuning ?lauf|innenlauf|inner ?barrel|\bpräzisionslauf|\bbarrel\b(?!.*nut)|\blauf\b/i, [230, 50], n => { const l = [...n.matchAll(/(?<![\d.,])(\d{2,3})\s?mm/gi)].map(q => +q[1]).filter(q => q > 50); return l.length ? Math.max(...l) : +(n.match(/(?<![\d.,/-])([1-6]\d{2})(?![\d.,/-])/) || [])[1] || 0; }, n => {
       const f = /carbon|schwarz/i.test(n) ? 'dunkel' : /messing|brass|gold/i.test(n) ? 'gold' : 'stahl', d = (n.match(/6[.,]\d{1,2}/) || [])[0];
       po([[-112, -16], [-16, -16], [-24, -6], [-10, 4], [-20, 16], [-112, 16]], f, 'a'); po([[112, -16], [10, -16], [2, -6], [16, 4], [6, 16], [112, 16]], f, 'a');
       rr(-92, -16, 34, 12, 2, 'k', 'b'); rr(-104, -18, 5, 36, 1, 'k', 'm'); li([[-112, -8], [-94, -8]], 'f'); li([[-54, -9], [-24, -9]], 'f'); li([[14, -9], [100, -9]], 'f'); rr(102, -16, 10, 32, 2, 'chrom', 'b'); li([[20, 9], [100, 9]], 'f'); if (d) wort(d.replace('.', ',') + ' mm', 58, 6, 15);
@@ -3282,10 +3283,15 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
   ];
   // Reihenfolge entlang der Laufachse, von hinten nach vorn
   const IN_ORD = ['kurz', 'feder', 'box', 'raeder', 'motor', 'hpa', 'block', 'npas', 'duese', 'kopf', 'zufuhr', 'hop', 'nub', 'gummi', 'lauf', 'hammer', 'abzug', 'fang', 'platine', 'ring', 'teil'];
-  const innen = n => { const q = IN.find(([k, , r]) => r.test(n) && !(k === 'lauf' && /bucking|gummi (?!inkl)|hop-?up unit|chamber/i.test(n))), alt = o; o = ''; q[5](n); const s = o; o = alt; return { k: q[0], art: q[1], b: q[3], mm: +q[4](n) || 0, s, ord: IN_ORD.indexOf(q[0]) }; };
+  const innenArt = n => {
+    const kern = n.replace(/\b(inkl|incl|mit|für)\b.*$/i, ''), such = n => IN.find(([k, , r]) => k === 'lauf' ? r.test(kern) && !/bucking|gummi|hop-?up unit|chamber|tensioner/i.test(kern) : r.test(n))[0];
+    // „Modify 6,01 Hybrid inkl. HopUp Gummi“: nur das Innenmaß verrät den Lauf
+    return such(kern) === 'teil' && /(?<!\d)6[.,][0-2]\d?(?!\d)|hybrid/i.test(kern) ? 'lauf' : such(n);
+  };
+  const innen = (n, art, mm) => { const k = art && IN.some(q => q[0] === art) ? art : innenArt(n), q = IN.find(q => q[0] === k), alt = o; o = ''; q[5](n); const s = o; o = alt; return { k, art: q[1], b: q[3], mm: (k === 'lauf' && +mm) || +q[4](n) || 0, s, ord: IN_ORD.indexOf(k) }; };
   const innenStab = (l, n) => { const alt = o, f = /carbon|schwarz/i.test(n) ? 'dunkel' : /messing|brass|gold/i.test(n) ? 'gold' : 'stahl'; o = ''; rr(0, -4.800, l, 9.6, .8, f, 'b'); rr(5, -4.800, 9, 3.4, .5, 'k', 'm'); rr(l - 5, -4.800, 5, 9.6, .8, 'chrom', 'm'); li([[18, -2.6], [l - 8, -2.6]], 'f'); const s = o; o = alt; return s; };
   const DEFS = '<defs>' + Object.entries({ rund: ['#20251f', '#59625a', '#6b756b', '#3a423a', '#181c17'], flach: ['#3d453c', '#333a32', '#282e27'], hell: ['#5a645a', '#474f46'], dunkel: ['#262c25', '#1c211b'], poly: ['#363d35', '#242a23'], rot: ['#5e2724', '#a8433d', '#b8514a', '#6d2c28'], kupfer: ['#6b3f28', '#b87850', '#c78a60', '#75462d'], gold: ['#6a5527', '#b8954a', '#c9a75c', '#725b2a'], chrom: ['#aab2a7', '#c0c7bd', '#b2baaf', '#8f978c', '#858d82', '#878f84', '#7c8479', '#4a5149', '#2d342c', '#aab2a7'], trommel: ['#4c544b', '#8a9287', '#b7beb4', '#a9b1a6', '#828a7f', '#626a60', '#454c44', '#383f37', '#4f574e', '#838b80'], silber: ['#7d857b', '#a3ab9f', '#8b9388', '#6c746a'], stahl: ['#4b544c', '#aab3a8', '#b9c1b6', '#525b52'], blau: ['#1c3f70', '#3f7cc4', '#4f8dd6', '#214a82'], gruen: ['#1f5233', '#3f9a5d', '#4cab6b', '#24603c'], gelb: ['#7d5f12', '#d9b233', '#e8c450', '#8a6a18'], orange: ['#7a3a12', '#d97a2e', '#ea8d42', '#854218'], lila: ['#43306b', '#7d5fbd', '#8d70cc', '#4b3778'], gummi: ['#1b1d1f', '#3c4043', '#484c50', '#202326'], klar: ['#5d6a70', '#9db0b8', '#b3c5cc', '#6a787f'] }).map(([n, c]) => `<linearGradient id="tz-${n}" x1="0" y1="0" x2="0" y2="1">${c.map((q, i) => `<stop offset="${z(i / (c.length - 1) * 10) / 10}" stop-color="${q}"/>`).join('')}</linearGradient>`).join('') + '</defs>';
-  return { innen, innenStab, M, Z, zub, riserMm, bau, umbau, AR, magazin, ring: ringOrt, teil, versatz, DEFS, art: t => ({ Sniper: 'sniper', Pistole: 'pistole', Shotgun: 'flinte', Revolver: 'revolver', SMC: 'smc' }[t] || 'gewehr') };
+  return { innen, innenArten: IN.map(q => [q[0], q[1]]), innenStab, M, Z, zub, riserMm, bau, umbau, AR, magazin, ring: ringOrt, teil, versatz, DEFS, art: t => ({ Sniper: 'sniper', Pistole: 'pistole', Shotgun: 'flinte', Revolver: 'revolver', SMC: 'smc' }[t] || 'gewehr') };
 })();
 $('#tzdefs').innerHTML = `<svg width="0" height="0" style="position:absolute">${tz.DEFS}</svg>`;
 let H = null, holoWaffe = null;
@@ -3352,7 +3358,7 @@ const holoGleich = (gruppe, teil) => gruppe === teil || (gruppe === 'innen' && /
 const holoMini = x => /red ?dot|\brmr\b|compact ?dot|reflex|micro/i.test(x.name) && !/zielfern|scope|lpvo|protector|riser|platte/i.test(x.name);
 const holoPlatz = (x, l) => { const s = holoSlot(x); return s === 'sight' && holoMini(x) && l.some(y => holoSlot(y) === 'sight' && /zielfern|scope|lpvo/i.test(y.name)) ? 'dot' : s; };
 const holoLog = text => { const e = $('#hlog'); if (e) e.textContent = text; };
-const istInnen = x => istIntern(x) && !['nut', 'lauf', 'kit', 'griff', 'hand', 'cam', 'riser', 'mount'].includes(holoSlot(x));
+const istInnen = x => (istIntern(x) || (/^Anbauteile/.test(x.typ) && /tuning ?lauf|innenlauf|inner ?barrel/i.test(x.name))) && !['nut', 'lauf', 'kit', 'griff', 'hand', 'cam', 'riser', 'mount'].includes(holoSlot(x));
 const holoGruppen = l => { const g = new Map(); l.forEach(x => { const k = (istInnen(x) ? 'innen' : holoPlatz(x, l)) + '|' + x.typ; g.set(k, [...(g.get(k) || []), x]); }); return [...g].map(([k, t]) => ({ slot: k.split('|')[0], typ: t[0].typ, t })); };
 function holoPanels() {
   const w = holoW(), l = holoTeile().sort(SORT.name[1]), wo = x => w.fiktiv && montN(x) ? ' · an ' + montText(x) : '', s = ($('#hsuche').value || '').trim().toLowerCase();
@@ -3383,7 +3389,24 @@ function holoZeichnen() {
 }
 // ---- Internals: maßstäblich in der Waffe, vergrößert beim Zerlegen ----
 let holoRoe = 0;
-const INNEN = new Map(), innenVon = x => { if (!INNEN.has(x.name)) INNEN.set(x.name, tz.innen(x.name)); return INNEN.get(x.name); };
+// Formular: Art des Internals und Lauflänge. Leer heißt: aus dem Namen gelesen
+function innenFelder(e) {
+  const an = istIntern(e), q = tz.innen(e.name || '', e.innen, ''), lauf = an && q.k === 'lauf';
+  return `<div id="innfeld" class="innfeld" ${an ? '' : 'hidden'}><label>Art des Internals<select name="innen"><option value="">Automatisch${e.name ? ': ' + esc(tz.innen(e.name).art) : ''}</option>${tz.innenArten.filter(([k]) => k !== 'teil').sort((a, b) => a[1].localeCompare(b[1], 'de')).map(([k, n]) => `<option value="${k}" ${k === e.innen ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <label id="innmm" ${lauf ? '' : 'hidden'}>Länge des Innenlaufs in mm<input name="mm" inputmode="numeric" maxlength="6" placeholder="${q.mm && lauf ? 'aus dem Namen: ' + q.mm : 'z. B. 455'}" value="${esc(e.mm || '')}"></label></div>`;
+}
+function innenZeigen() {
+  const f = $('[data-form=e-teil]'), d = $('#innfeld'); if (!d) return;
+  const n = f.name.value !== undefined ? f.elements.name.value : '', auto = tz.innen(n), q = tz.innen(n, f.elements.innen.value), an = istIntern({ typ: f.elements.typ.value });
+  d.hidden = !an; f.elements.innen.options[0].textContent = 'Automatisch' + (n.trim() ? ': ' + auto.art : ''); $('#innmm').hidden = !(an && q.k === 'lauf'); f.elements.mm.placeholder = q.k === 'lauf' && q.mm ? 'aus dem Namen: ' + q.mm : 'z. B. 455';
+}
+function innenWerte(f) {
+  if (!istIntern({ typ: f.typ })) return {};
+  const lauf = tz.innen(f.name || '', f.innen).k === 'lauf', s = (f.mm || '').replace(/\s*mm$/i, '').trim(), n = Math.round(parseFloat(s.replace(',', '.')));
+  if (lauf && s && !(n >= 50 && n <= 700)) return null;
+  return { ...(f.innen ? { innen: f.innen } : {}), ...(lauf && s ? { mm: n } : {}) };
+}
+const INNEN = new Map(), innenVon = x => { const k = [x.name, x.innen || '', x.mm || ''].join('|'); if (!INNEN.has(k)) INNEN.set(k, tz.innen(x.name, x.innen, x.mm)); return INNEN.get(k); };
 const innenListe = l => l.filter(istInnen).map(x => ({ x, ...innenVon(x) })).sort((a, b) => a.ord - b.ord || a.x.name.localeCompare(b.x.name, 'de'));
 const innenKlein = x => { const q = innenVon(x); return `<svg class="inb" viewBox="${-q.b[0] / 2 - 6} ${-q.b[1] / 2 - 6} ${q.b[0] + 12} ${q.b[1] + 12}" aria-hidden="true">${q.s}</svg>`; };
 const holoRoeText = () => { const n = holoTeile().filter(istInnen).length; return n ? [...Object.values(H.lauf || {}).map(s => 'Innenlauf ' + s), anz(n, 'Internal', 'Internals') + ' farbig, Serienteile gestrichelt'].join('. ') + '.' : 'Noch keine Internals verbaut. Gestrichelt siehst du die Serienteile.'; };
@@ -3667,6 +3690,7 @@ document.addEventListener('toggle', e => {
 document.addEventListener('change', async e => {
   if (e.target.dataset.check) { const x = db.airsoft.find(x => x.id === e.target.dataset.check); x.ok = e.target.checked; save(); render(); }
   if (e.target.dataset.pziel !== undefined) { db.packAkt = e.target.value; save(true); return; }
+  if (e.target.closest('[data-form=e-teil]') && ['typ', 'innen', 'name'].includes(e.target.name)) innenZeigen();
   if (e.target.dataset.blatt) { blatt[e.target.dataset.blatt] = e.target.checked; return bestNeu(); }
   if (e.target.id === 'wwaffe') { werkEin = e.target.value; wFilter = ''; werkAlle = false; return werkZeigen(''); }
   if (e.target.dataset.best) return bestHaken(e.target.dataset.best, e.target.checked);
