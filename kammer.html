@@ -190,7 +190,7 @@ body.tarn .spalte{background:color-mix(in srgb,var(--leiste) 62%,transparent)}
 .hbuehne{display:flex;flex-direction:column}#hbild{position:relative;flex:1;min-height:0;height:auto;touch-action:none}#hkarten{order:3;display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;flex:none}.hkarte{position:static;flex:none;width:220px;max-height:128px}#hlog{position:static;order:2;transform:none;margin:0 auto 8px;min-height:44px;flex:none}}
 .a,.b,.m,.f,.o{stroke-linejoin:round;stroke-linecap:round}.a{stroke:#e4e8dd;stroke-width:calc(var(--k)*1.7px)}.b{stroke:#d3d8cb;stroke-width:calc(var(--k)*1.05px)}.m{stroke:#959d8f;stroke-width:calc(var(--k)*.75px)}.f{stroke:#69726a;stroke-width:calc(var(--k)*.5px)}.o{stroke:none}.v *{stroke:#e0b25c;stroke-dasharray:6 4}.grob .f{display:none}
 #hzoom,.tt{transform-origin:0 0;transform-box:view-box;transition:transform .45s ease}.zieht #hzoom,.zieht .tt{transition:none}.tt.an .a{stroke:#f0c56e}.tt.an .b{stroke:#e0b25c}.tt.an .m{stroke:#b8914a}
-#hlinien path{fill:none;stroke:#7d8577;stroke-width:1}#hlinien circle{fill:#e0b25c}#hlinien .an{stroke:#e0b25c;stroke-width:1.500}.hkarte.hinn .wbild{flex:none;width:78px;height:60px;object-fit:contain;background:#fff;border-radius:8px}.hkarte .hring{justify-content:center;margin:4px 0 0}.hkarte .hring button{width:44px;height:40px;margin:0;border:1px solid #4a5349;border-radius:10px;background:#232923;color:#e4e8dd;font-size:20px}.hkarte .hring button:disabled{opacity:.35}#ringfeld[hidden]{display:none}@media (max-width:899px){.hkarte:has(.hring){max-height:176px}}.hkarte .hring i{min-width:88px;text-align:center;font-style:normal}.hkarte{cursor:pointer}.hkarte.an{border-color:#e0b25c}.hbuehne.ziel{box-shadow:inset 0 0 0 2px #e0b25c}
+#hlinien path{fill:none;stroke:#7d8577;stroke-width:1}#hlinien circle{fill:#e0b25c}#hlinien .an{stroke:#e0b25c;stroke-width:1.500}.hkarte.hinn .wbild{flex:none;width:78px;height:60px;object-fit:contain;background:#fff;border-radius:8px}.hkarte .hring{justify-content:center;margin:4px 0 0}.hkarte .hring button{width:44px;height:40px;margin:0;border:1px solid #4a5349;border-radius:10px;background:#232923;color:#e4e8dd;font-size:20px}.hkarte .hring button:disabled{opacity:.35}@media (max-width:899px){.hkarte:has(.hring){max-height:176px}}.hkarte .hring i{min-width:88px;text-align:center;font-style:normal}.hkarte{cursor:pointer}.hkarte.an{border-color:#e0b25c}.hbuehne.ziel{box-shadow:inset 0 0 0 2px #e0b25c}
 .hlupe{position:absolute;right:12px;top:62px;z-index:1;display:flex;gap:6px}@media (min-width:900px){.hlupe{position:fixed;top:8px;right:238px;z-index:2}.hkarte span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}.hlupe button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #4a5349;border-radius:12px;background:#232923;color:#e4e8dd;font-size:16px;font-weight:600}
 .hstatus .teile{border-color:#4a5349}.hstatus .teile div{color:#b9c1b2}.hstatus .teile b{color:#e4e8dd}
 @media (prefers-reduced-motion:reduce){#hzoom,.tt{transition:none}}
@@ -282,11 +282,25 @@ let db = leer();
 const altLesen = () => { try { return { ...leer(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return null; } };
 
 let speichern = Promise.resolve();
+const funk = typeof BroadcastChannel === 'function' ? new BroadcastChannel('airsoft-kammer') : null, melden = was => { if (funk) funk.postMessage(was); };
+let funkAlt = '', funkUhr = 0, sperrZahl = 0;
+async function funkLaden() {
+  if (document.hidden) return;
+  const was = funkAlt, roh = tresor.roh, z = sperrZahl; funkAlt = ''; if (!was) return;
+  if (!tresor.key) { await metaLaden(); if (!$('#pwpop') || $('#pwpop').hidden) render(); return; }
+  if (was === 'neu') { sperren(); await metaLaden(); return render(); }
+  try { await speichern; await metaLaden(); if (sperrZahl !== z) return; await oeffnen(roh); } catch (e) { sperren(); return render(); }
+  if (sperrZahl !== z) { sperren(); return render(); }
+  const a = document.activeElement; if (tresor.entwurf || wartE || spielE || vit || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  const y = scrollY; render(); scrollTo(0, y);
+}
+if (funk) funk.onmessage = e => { if (funkAlt !== 'neu') funkAlt = e.data; clearTimeout(funkUhr); funkUhr = setTimeout(funkLaden, 400); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && funkAlt) funkLaden(); });
 function save(still) {
   if (!still) db.geaendert = true;
   const { key } = tresor, stand = JSON.parse(JSON.stringify(db));
   if (!key) return speichern;
-  speichern = speichern.then(async () => { const x = { id: 'app', ...await zu(key, stand) }; await store('readwrite', s => s.put(x)); })
+  speichern = speichern.then(async () => { const x = { id: 'app', ...await zu(key, stand) }; await store('readwrite', s => s.put(x)); melden('stand'); })
     .catch(() => alert('Speichern hat nicht geklappt. Bitte ein Backup machen.'));
   return speichern;
 }
@@ -330,7 +344,7 @@ function beschriften() {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const euro = c => ((c || 0) / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
-const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 12).padEnd(10, '0');
 const datum = d => d.split('-').reverse().join('.');
 const heute = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
@@ -360,7 +374,7 @@ async function zu(key, obj) {
   return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)))) };
 }
 const auf = async (key, x) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(x.iv) }, key, unb64(x.data))));
-function sperren() { umbauVor = null; spielId = ''; spielE = null; if (vit) { clearInterval(vit.uhr); if (vit.url) URL.revokeObjectURL(vit.url); vit = null; } bestPdf = wartE = null; bestLauf++; wartW = wartVon = ''; if (airTab === 'wartform') airTab = 'wart'; Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
+function sperren() { sperrZahl++; umbauVor = null; spielId = ''; spielE = null; if (vit) { clearInterval(vit.uhr); if (vit.url) URL.revokeObjectURL(vit.url); vit = null; } bestPdf = wartE = null; bestLauf++; wartW = wartVon = ''; if (airTab === 'wartform') airTab = 'wart'; Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
 async function metaLaden() {
   tresor.meta = await store('readonly', s => s.get('meta')) || null;
   tresor.fid = await store('readonly', s => s.get('faceid')) || null;
@@ -370,9 +384,16 @@ async function metaLaden() {
 async function oeffnen(roh) {
   const key = await aesKey(roh), liste = [], alle = await alleRoh();
   if (!tresor.meta.v) await auf(key, tresor.meta);
-  for (const x of alle) if (!FEST.includes(x.id)) { const y = { ...await auf(key, x), id: x.id }; if (y.art === 'ausr' && y.bereich === 'waffe') y.typ = katNeu(y.typ); liste.push(umgezogen(y)); }
+  let kaputt = 0;
+  for (const x of alle) if (!FEST.includes(x.id)) {
+    let y; try { y = { ...await auf(key, x), id: x.id }; } catch (e) { kaputt++; continue; }
+    if (y.art === 'ausr' && y.bereich === 'waffe') y.typ = katNeu(y.typ); liste.push(umgezogen(y));
+  }
+  if (kaputt && !liste.length) throw new Error('Schlüssel');
   const app = alle.find(x => x.id === 'app');
-  let daten = app ? { ...leer(), ...await auf(key, app) } : altLesen(), sicher = !!app;
+  let daten = null, sicher = !!app;
+  if (app) try { daten = { ...leer(), ...await auf(key, app) }; } catch (e) { if (!liste.length) throw e; kaputt++; }
+  else daten = altLesen();
   if (!app && daten) {
     try { const x = { id: 'app', ...await zu(key, daten) }; await store('readwrite', s => s.put(x)); sicher = true; } catch (e) {}
   }
@@ -385,6 +406,7 @@ async function oeffnen(roh) {
   let logo = null;
   if (lg) try { logo = await auf(key, lg); } catch (e) {}
   Object.assign(tresor, { roh, key, liste, bild, logo });
+  if (kaputt) setTimeout(() => alert(anz(kaputt, 'Eintrag ließ', 'Einträge ließen') + ' sich nicht lesen und ' + (kaputt === 1 ? 'fehlt' : 'fehlen') + ' in der Ansicht. Alles andere ist da. Am sichersten ist jetzt dein letztes Backup.'), 300);
   // Offene Altdaten erst löschen, wenn die verschlüsselte Fassung sicher liegt.
   if (sicher) try { localStorage.removeItem(KEY); } catch (e) {}
 }
@@ -593,11 +615,37 @@ function umzugLesen(neu) {
 function umzugView() {
   if (!umz) return '<h1>Umzug</h1><p>Bitte zuerst eine Backup-Datei auswählen.</p>';
   const da = tresor.liste.length;
+  if (umz.kammer) return `<h1>Backup einspielen</h1><p>Backup${umz.datum ? ' vom ' + esc(datum(umz.datum)) : ''} erkannt. Gib das Passwort ein, das beim Sichern galt. Ersetzt wird erst, wenn es stimmt.</p>
+    <form data-form="u-start"><input type="password" name="pw" placeholder="Passwort des Backups" autocomplete="current-password" required><button class="btn">Backup einspielen</button></form>${da ? '' : '<p>Dieses Passwort gilt danach auch hier.</p>'}<button class="btn alt" data-act="u-ab">Abbrechen</button>`;
   return `<h1>Umzug aus der Nick-App</h1><p>Backup${umz.datum ? ' vom ' + esc(datum(umz.datum)) : ''} erkannt. Gib das Passwort ein, mit dem du dich in der Nick-App anmeldest.</p>${da ? '<div class="hinweis"><b>Achtung</b><p>Alles, was jetzt in der Airsoft Kammer liegt, wird ersetzt.</p></div>' : ''}
     <form data-form="u-start"><input type="password" name="pw" placeholder="Passwort der Nick-App" autocomplete="current-password" required><button class="btn">Airsoft-Daten übernehmen</button></form>
     <p>Dieses Passwort gilt danach auch hier. Du kannst es unter Mehr ändern. In der Nick-App wird nichts verändert oder gelöscht.</p><button class="btn alt" data-act="u-ab">Abbrechen</button>`;
 }
+// Backup der Kammer: passt der Schlüssel dieses Geräts, bleiben Passwort und Face ID. Sonst zuerst das Passwort des Backups prüfen, bis dahin wird nichts ersetzt.
+async function kammerBackup(l, datumB) {
+  const roh = tresor.roh, probe = l.find(x => x.id === 'app') || l.find(x => !FEST.includes(x.id));
+  let gleich = false; if (tresor.key && probe) try { await auf(tresor.key, probe); gleich = true; } catch (e) {}
+  if (!gleich) { umz = { l, datum: datumB, kammer: true }; if (tresor.key) seite = 'umzug'; render(); return scrollTo(0, 0); }
+  await kammerErsetzen([...l.filter(x => !['meta', 'faceid'].includes(x.id)), tresor.meta, ...(tresor.fid ? [tresor.fid] : [])], roh);
+  alert('Backup eingespielt. Dein jetziges Passwort gilt weiter.');
+}
+async function kammerErsetzen(l, roh) {
+  await store('readwrite', s => { s.clear(); l.forEach(x => s.put(x)); });
+  umz = null; sperren(); await metaLaden(); await oeffnen(roh); melden('neu');
+  seite = 'airsoft'; airZurueck(); render(); scrollTo(0, 0);
+}
+async function kammerSubmit(form, f) {
+  const knopf = form.querySelector('.btn'), U = umz; if (knopf.disabled || !U) return;
+  knopf.disabled = true;
+  try {
+    let roh; try { roh = await rohAusPasswort(f.pw, U.l.find(x => x.id === 'meta')); const k = await aesKey(roh), p = U.l.find(x => x.id === 'app') || U.l.find(x => !FEST.includes(x.id)); if (p) await auf(k, p); } catch (e) { return alert('Falsches Passwort. Es gilt das Passwort vom Zeitpunkt des Backups. Es wurde nichts ersetzt.'); }
+    await speichern; await kammerErsetzen(U.l.filter(x => x.id !== 'faceid'), roh);
+    alert('Backup eingespielt. Ab jetzt gilt hier das Passwort aus dem Backup.');
+  } catch (e) { alert('Einspielen hat nicht geklappt. Bitte die App neu öffnen und noch einmal versuchen.'); }
+  finally { knopf.disabled = false; }
+}
 async function umzugSubmit(form, f) {
+  if (umz && umz.kammer) return kammerSubmit(form, f);
   const knopf = form.querySelector('.btn'), U = umz;
   if (knopf.disabled || !U) return;
   if (tresor.liste.length && !confirm('Wirklich alles in der Airsoft Kammer durch die Daten aus der Nick-App ersetzen?')) return;
@@ -806,7 +854,7 @@ function airsoftView() {
     <div class="feld"><small>Kaufpreis</small>${x.cent ? euro(x.cent) : 'Nicht eingetragen'}</div>
     ${x.text ? `<details class="text"><summary>Beschreibung</summary><div>${esc(x.text)}</div></details>` : ''}
     ${wartKnopf(x)}
-    ${montListe(x, 'intern')}${ausr('waffe').some(y => mont(y)[x.id] && istInnen(y)) ? `<button class="btn alt" data-act="y-innen" data-id="${esc(x.id)}">In der Waffe ansehen</button>` : ''}<button class="btn" data-act="e-intern">+ Internals</button>
+    ${montListe(x, 'intern')}${ausr('waffe').some(y => mont(y)[x.id] && (istInnen(y) || istFrac(y))) ? `<button class="btn alt" data-act="y-innen" data-id="${esc(x.id)}">In der Waffe ansehen</button>` : ''}<button class="btn" data-act="e-intern">+ Internals</button>
     ${montListe(x, '')}<button class="btn" data-act="e-umbau">+ Zubehör</button>${ausr('waffe').some(y => mont(y)[x.id]) ? `<button class="btn alt" data-act="y-abbau" data-id="${esc(x.id)}">Teile abbauen</button>` : ''}
     ${montListe(x, 'fest')}<button class="btn" data-act="e-fest">+ Magazine und Akkus</button>
     ${x.umbauten.length ? `<h2>Technische Änderungen · ${euro(umbauSumme(x))}</h2>${[...x.umbauten].sort((a, b) => b.datum.localeCompare(a.datum)).map(u => `<div class="row"><div class="grow">${esc(u.text)}<small>${esc(datum(u.datum))}</small></div><b>${euro(u.cent)}</b><button class="del" data-act="w-uweg" data-id="${esc(u.id)}" aria-label="Löschen">×</button></div>`).join('')}<button class="btn alt" data-act="e-ueber">Ins Zubehör übernehmen</button><div class="nach"></div>` : ''}
@@ -893,7 +941,7 @@ function umzug(bereich, typ, name) {
 }
 const istFrac = x => x.bereich === 'waffe' && /\bfrac\b|fixed rear air|air ?line connector/i.test(x.name || '');
 function umgezogen(y) {
-  if (y.art === 'ausr' && istFrac(y) && !/^Internals/.test(y.typ)) y = { ...y, typ: 'Internals Sturmgewehr' };
+  if (y.art === 'ausr' && istFrac(y) && /anbauteil|^hpa/i.test(y.typ)) y = { ...y, typ: 'Internals Sturmgewehr' };
   if (y.art !== 'ausr' || y.v) return y;
   const [bereich, typ] = umzug(y.bereich, y.typ, y.name);
   return bereich === y.bereich ? { ...y, typ } : { ...y, bereich, typ, waffen: [], montiert: {} };
@@ -1170,7 +1218,7 @@ function ausrView() {
     return `<h1>${eId ? 'Bearbeiten' : NEU[e.bereich] || 'Neues Zubehör'}</h1><form data-form="e-teil">
       <input name="name" placeholder="Name / Modell" value="${esc(e.name)}" required maxlength="80">
       <select name="typ" aria-label="Kategorie">${kats(e.bereich).map(n => `<option ${n === e.typ ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      ${e.bereich === 'waffe' ? innenFelder(e) + `<label id="ringfeld" ${istRoe(e) ? '' : 'hidden'}>Zusätzliche Ringe<select name="ringe">${Array.from({ length: 10 }, (_, i) => `<option value="${i}" ${i === (e.ringe || 0) ? 'selected' : ''}>${roeText(i)}</option>`).join('')}</select></label>` : ''}<label>Menge<input name="anzahl" type="number" inputmode="numeric" min="0" max="999" value="${e.anzahl}" required></label>
+      ${e.bereich === 'waffe' ? innenFelder(e) + ringFeld(e) : ''}<label>Menge<input name="anzahl" type="number" inputmode="numeric" min="0" max="999" value="${e.anzahl}" required></label>
       <label>Kaufdatum (optional)<input name="datum" type="date" value="${esc(e.datum)}"></label>
       <label>Preis pro Stück (optional)<input name="betrag" inputmode="decimal" placeholder="z. B. 89,90" value="${betragFeld(eStueck(e))}"></label>
       ${e.bereich === 'waffe' ? `<div class="row"><label><input type="checkbox" name="serie" ${e.serie ? 'checked' : ''}><div class="grow">Serienteil<small>War bei der Waffe dabei, zählt ohne eigenen Wert</small></div></label></div>` : ''}
@@ -1240,7 +1288,7 @@ async function ausrSubmit(form, f) {
   if (innenWerte(f) === null) return alert('Bitte bei der Lauflänge eine Zahl zwischen 50 und 700 eingeben, z. B. 455');
   knopf.disabled = true;
   try {
-    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), ...innenWerte(f), ...(e.bereich === 'waffe' && ROE.test(name) && +f.ringe ? { ringe: +f.ringe } : {}), text: f.text.trim(), fotos: e.fotos };
+    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), ...innenWerte(f), ...ringWerte(e, f, name), text: f.text.trim(), fotos: e.fotos };
     await waffeSpeichern(x); eBereich = x.bereich; eId = e.fuer ? null : x.id; tresor.entwurf = null; airTab = e.fuer ? 'umbau' : 'ausrdetail'; render(); scrollTo(0, 0);
   } catch (err) { alert('Speichern hat nicht geklappt.'); }
   finally { knopf.disabled = false; }
@@ -1254,7 +1302,7 @@ const artNr = s => (String(s || '').match(/Art\.-Nr\. ([\w-]+)/) || [])[1] || ''
 const kaufTag = s => { const m = s.match(/^Gekauft am (\d\d)\.(\d\d)\.(\d{4})/); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
 function nachtrag(alt, x, n) {
   const her = x.text.split(',')[0].replace(/ am \d\d\.\d\d\.\d{4}/, ''), text = alt.text.replace(/(, )?Shop-Preis (ab, )?\d\d\.\d\d\.\d{4}/, '');
-  return { ...alt, anzahl: Math.max(n, montN(alt)), stueck: x.stueck, datum: x.datum || alt.datum, text: (text.includes(her) ? text : [text, her].filter(Boolean).join(', ')).slice(0, 500), fotos: alt.fotos.length || !x.foto ? alt.fotos : [x.foto] };
+  return { ...alt, anzahl: Math.max(n, montN(alt)), stueck: x.stueck, datum: x.datum || alt.datum, text: (text.includes(her) ? text : [text, her].filter(Boolean).join(', ')).slice(0, 2000), fotos: alt.fotos.length || !x.foto ? alt.fotos : [x.foto] };
 }
 function importLesen(text) {
   const teile = [], fehler = [];
@@ -3402,9 +3450,14 @@ const fremd = AR[sch], fd = fremd ? -575 - fremd.c : 0, fa = fremd && Object.fro
 $('#tzdefs').innerHTML = `<svg width="0" height="0" style="position:absolute">${tz.DEFS}</svg>`;
 let H = null, holoWaffe = null;
 const istRoe = x => x.bereich === 'waffe' && ROE.test(x.name), roeLang = n => 157 + n * 22, roeText = n => (n ? anz(n, 'Ring', 'Ringe') : 'Nur Hauptkammer') + ', ca. ' + roeLang(n) + ' mm';
+// Ringe je Waffe. Ohne eigene Angabe gilt der Wert vom Artikel, eine fiktive Waffe erbt von ihrer Grundwaffe
+const ringeAn = (x, w = holoWaffe) => { const r = x.ringeW || {}, f = (db.fiktiv || []).find(q => q.id === w); return r[w] ?? (f ? r[f.basis] : undefined) ?? x.ringe ?? 0; };
+const ringWahl = (name, n) => `<select name="${name}">${Array.from({ length: 10 }, (_, i) => `<option value="${i}" ${i === n ? 'selected' : ''}>${roeText(i)}</option>`).join('')}</select>`;
+const ringFeld = e => { const w = e.bereich === 'waffe' ? Object.keys(mont(e)).filter(i => mont(e)[i] && basis(i)) : []; return `<div id="ringfeld" class="innfeld" ${istRoe(e) ? '' : 'hidden'}>${w.length ? w.map(i => `<label>Ringe an ${esc(wName(i))}${ringWahl('ringe:' + esc(i), ringeAn(e, i))}</label>`).join('') : `<label>Zusätzliche Ringe${ringWahl('ringe', e.ringe || 0)}</label>`}</div>`; };
+const ringWerte = (e, f, name) => { if (e.bereich !== 'waffe' || !ROE.test(name)) return {}; const w = Object.fromEntries(Object.entries(f).filter(([k]) => k.startsWith('ringe:')).map(([k, v]) => [k.slice(6), +v])), n = f.ringe === undefined ? e.ringe || 0 : +f.ringe, alle = { ...e.ringeW, ...w }; return { ...(n ? { ringe: n } : {}), ...(Object.keys(alle).length ? { ringeW: alle } : {}) }; };
 async function holoRinge(id, d) {
-  const x = ausr().find(y => y.id === id); if (!x || !istRoe(x)) return; const n = Math.max(0, Math.min(9, (x.ringe || 0) + d)); if (n === (x.ringe || 0)) return;
-  await vieleSpeichern([{ ...x, ringe: n }]); if (!H || !$('#holo')) return; holoPanels(); holoLog(x.name + ': ' + roeText(n) + '.');
+  const x = ausr().find(y => y.id === id); if (!x || !istRoe(x)) return; const alt = ringeAn(x), n = Math.max(0, Math.min(9, alt + d)); if (n === alt) return;
+  await vieleSpeichern([{ ...x, ringeW: { ...x.ringeW, [holoWaffe]: n } }]); if (!H || !$('#holo')) return; holoPanels(); holoLog(x.name + ': ' + roeText(n) + '.');
 }
 const HOLO_SLOTS = [['intern', /^internals/i], ['mag', /magazin/i], ['sight', /visier|optik|scope|red ?dot|holo/i], ['supp', /schalld|tracer|muzzle|flash ?hider/i], ['bipod', /zweibein|bipod/i], ['dummy', /dummy|attrappe/i], ['front', /front ?gri|hand ?stop|griffe? vorne/i], ['lamp', /lampe|licht/i], ['akku', /akku|lade/i], ['sling', /riemen|sling/i], ['hand', /hand ?guard|handschutz/i], ['rail', /schiene|rail/i], ['stock', /\bstock\b|schaft/i]];
 const holoSlot = x => /\bfrac\b|fixed rear air|air ?line connector/i.test(x.name) ? 'frac' : /runcam|scope ?cam|kamera/i.test(x.name) ? 'cam' : /\briser\b/i.test(x.name) ? 'riser' : /carbine ?(conversion )?kit/i.test(x.name) ? 'kit' : /druckschalter|pressure|remote ?switch|kabelschalter|cloud ?defensive/i.test(x.name) && !/lampe|light/i.test(x.name) ? 'switch' : /reptilia/i.test(x.name) || (/gei(s+|ß)el/i.test(x.name) && !/hand ?guard|handschutz|m-?lok|trigger|abzug|charging|ladehebel/i.test(x.name)) || (/scope ?mount|zielfernrohr-?montage|cantilever|montage ?ring|scope ?ring/i.test(x.name) && !/inkl/i.test(x.name)) ? 'mount' : /holster[ -]?adapter/i.test(x.name) ? 'holster' : /barrel ?nut|laufmutter/i.test(x.name) ? 'nut' : /outer ?barrel|außenlauf/i.test(x.name) ? 'lauf' : /invictus/i.test(x.name) ? 'hand' : /pistolengriff|magwell|h15 ?g/i.test(x.name) ? 'griff' : /mount plate|red ?dot platte|\bslide|schlitten/i.test(x.name) ? 'rail' : (HOLO_SLOTS.find(s => s[1].test(x.typ)) || HOLO_SLOTS.find(s => s[0] !== 'intern' && s[1].test(x.name)) || ['misc'])[0];
@@ -3478,7 +3531,7 @@ function holoPanels() {
   const f = ausr('waffe').filter(x => holoFrei(x) > 0).sort((a, b) => a.typ.localeCompare(b.typ, 'de') || SORT.name[1](a, b)).filter(x => !s || (x.typ + ' ' + x.name).toLowerCase().includes(s));
   $('#hteile').innerHTML = f.map(x => `<div class="hteil" draggable="true" role="button" tabindex="0" data-holo="${esc(x.id)}">${teilBild(x)}<span>${esc(x.name)}<small>${esc(x.typ)} · ${holoFrei(x)} ${w.fiktiv ? 'da' : 'frei'}${esc(wo(x))}</small></span></div>`).join('') || '<p>Nichts frei.</p>';
   H.gruppen = holoGruppen(l); H.gz = H.roe ? [...l.filter(istFrac).map(x => ({ slot: 'frac', typ: 'Luftanschluss', t: [x] })), ...innenListe(l).map(q => ({ slot: 'in:' + q.x.id, typ: q.art, t: [q.x] }))] : H.gruppen;
-  $('#hkarten').innerHTML = H.gz.map((q, i) => `<div class="hkarte ${H.roe ? 'hinn' : ''}" data-g="${i}"><b>${esc(q.typ)}</b>${q.t.map(x => `<div>${H.roe && !(x.fotos || [])[0] ? innenKlein(x) : teilBild(x)}<span>${esc(x.name)}${holoN(x) > 1 ? ' ×' + holoN(x) : ''}</span><button data-act="y-ab" data-id="${esc(x.id)}" aria-label="${esc(x.name)} abbauen">×</button></div>${istRoe(x) ? `<div class="hring"><button data-act="y-rminus" data-id="${esc(x.id)}" aria-label="Ein Ring weniger" ${x.ringe ? '' : 'disabled'}>−</button><i>${x.ringe ? anz(x.ringe, 'Ring', 'Ringe') : 'Keine Ringe'}</i><button data-act="y-rplus" data-id="${esc(x.id)}" aria-label="Ein Ring mehr" ${x.ringe >= 9 ? 'disabled' : ''}>+</button></div>` : ''}`).join('')}</div>`).join('');
+  $('#hkarten').innerHTML = H.gz.map((q, i) => `<div class="hkarte ${H.roe ? 'hinn' : ''}" data-g="${i}"><b>${esc(q.typ)}</b>${q.t.map(x => `<div>${H.roe && !(x.fotos || [])[0] ? innenKlein(x) : teilBild(x)}<span>${esc(x.name)}${holoN(x) > 1 ? ' ×' + holoN(x) : ''}</span><button data-act="y-ab" data-id="${esc(x.id)}" aria-label="${esc(x.name)} abbauen">×</button></div>${istRoe(x) ? `<div class="hring"><button data-act="y-rminus" data-id="${esc(x.id)}" aria-label="Ein Ring weniger" ${ringeAn(x) ? '' : 'disabled'}>−</button><i>${ringeAn(x) ? anz(ringeAn(x), 'Ring', 'Ringe') : 'Keine Ringe'}</i><button data-act="y-rplus" data-id="${esc(x.id)}" aria-label="Ein Ring mehr" ${ringeAn(x) >= 9 ? 'disabled' : ''}>+</button></div>` : ''}`).join('')}</div>`).join('');
   H.karten = [...document.querySelectorAll('.hkarte')];
   const wert = f => summe(l.filter(f).map(x => holoN(x) * eStueck(x))), t = w.tech || {}, basisWert = w.fiktiv ? w.grund : wGesamt(w);
   $('#hstatus').innerHTML = `<small>${w.fiktiv ? 'Fiktiv · Basis ' + esc(w.von) : 'Waffe'}</small><h2>${esc(w.name)}</h2><small>${esc(wTyp(w))}${t.antrieb ? ' · ' + esc(t.antrieb) : ''}${t.joule ? ' · ' + esc(t.joule) + ' J' : ''}</small><small>Gesamtwert</small><div class="hwert">${euro(holoWert(w))}</div>${zeilen([['Waffe', basisWert], ['Anbauteile', wert(x => !istIntern(x) && !istFest(x))], ['Internals', wert(istIntern)], ['Magazine', wert(x => istFest(x) && x.typ === 'Magazine')], ['Akkus', wert(x => istFest(x) && x.typ === 'Akkus')]])}<label class="hform">Zeichnung<b>${esc(HOLO_MODELLE[holoModell(w)])}</b><select id="hmodell"><option value="">Automatisch</option>${Object.entries(HOLO_MODELLE).map(([k, n]) => `<option value="${k}" ${(db.holoM || {})[w.id] === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
@@ -3492,7 +3545,7 @@ function holoZeichnen() {
   folge.forEach(([slot, g]) => {
     if (slot === 'innen') return;
     const zt = slot === 'riser' ? g.t.slice(0, 1) : g.t.filter(x => !/protector/i.test(x.name)); if (!zt.length) return;
-    const n = zt.map(x => x.name + (x.ringe ? ' #ringe' + x.ringe : '')).join(' ') + (slot === 'supp' ? ' ' + g.t[0].typ : ''), z = tz.zub(m, slot, n, slot === 'dot' ? ['sight', 'mount'].map(s => hat.has(s) ? hat.get(s).t.map(x => x.name).join(' ') : '') : slot === 'sight' ? hat.has('mount') : slot === 'mount' && hat.has('sight') ? hat.get('sight').t.map(x => x.name).join(' ') : ''), a = holoAnker(slot); if (!z || (eigen(slot) && slot !== 'intern')) return;
+    const n = zt.map(x => x.name + (slot === 'supp' && istRoe(x) ? ' #ringe' + ringeAn(x) : '')).join(' ') + (slot === 'supp' ? ' ' + g.t[0].typ : ''), z = tz.zub(m, slot, n, slot === 'dot' ? ['sight', 'mount'].map(s => hat.has(s) ? hat.get(s).t.map(x => x.name).join(' ') : '') : slot === 'sight' ? hat.has('mount') : slot === 'mount' && hat.has('sight') ? hat.get('sight').t.map(x => x.name).join(' ') : ''), a = holoAnker(slot); if (!z || (eigen(slot) && slot !== 'intern')) return;
     const vor = (m.unter || {})[slot], stelle = vor ? l.findIndex(t => t.slot === vor) : -1;
     l.splice(stelle < 0 ? l.length : stelle, 0, { slot, neu: slot === 'intern' ? 'intern2' : slot, ex: holoEx(slot), s: `<g transform="translate(${a[0]} ${a[1]})${a[2] ? ' scale(1 -1)' : ''}">${tz.teil(z)}</g>` });
   });
@@ -3587,7 +3640,7 @@ function holoInnen(l) {
     return `<path d="${d}" fill="none" stroke="#c9cfc2" stroke-width="5.4"/><path d="${d}" fill="none" stroke="#23282a" stroke-width="3.6"/>` + (!hi ? fein(tz.teil(tz.fLeitung(x0 + 612))) : fr ? '' : `<g transform="translate(${fa[0]} ${fa[1]})">${fein(tz.teil(tz.zub(H.m, 'frac', '')))}</g>`);
   })() : '';
   // Spacer im Roedale: nur dort, wo der Innenlauf hinreicht
-  const roe = holoTeile().find(x => holoSlot(x) === 'supp' && istRoe(x)), ll = neu.find(t => t.k === 'lauf'), sx = H.m.a.supp[0], sp = roe && ll && !kurz ? [22 * mm, Math.min((roeLang(roe.ringe || 0) - 26) * mm, ll.b[2] - sx - 15)].filter((x, i) => sx + x + 15 <= ll.b[2] + 1 && (!i || x > 50 * mm)) : [];
+  const roe = holoTeile().find(x => holoSlot(x) === 'supp' && istRoe(x)), ll = neu.find(t => t.k === 'lauf'), sx = H.m.a.supp[0], sp = roe && ll && !kurz ? [22 * mm, Math.min((roeLang(ringeAn(roe)) - 26) * mm, ll.b[2] - sx - 15)].filter((x, i) => sx + x + 15 <= ll.b[2] + 1 && (!i || x > 50 * mm)) : [];
   const spacer = sp.length ? `<g transform="translate(${sx} 0)"><g style="--q:calc(var(--k)*.2825)"><g style="--k:var(--q)">${sp.map(x => tz.teil(() => tz.spacer(x))).join('')}</g></g></g>` : '';
   if (spacer) H.serie = serie0 + `<g class="tt in ser auf" data-slot="">${spacer}</g>`;
   H.oben = h308 ? `<g class="tt in ser auf" data-slot="">${leit}${noz}<g transform="translate(${K} 0)">${tz.innenHop('kugeln')}<g${hat(['hop']) ? '' : ' opacity=".42"'}>${tz.innenHop('vorn')}</g></g></g>` : '';
@@ -3899,6 +3952,7 @@ document.addEventListener('change', async e => {
       if (confirm('Alle jetzigen Daten durch das Backup' + (tag ? ' vom ' + datum(tag) : '') + ' ersetzen?' + warn)) {
         const { tresor: roh, ...rest } = neu;
         await speichern;
+        if (v2) { e.target.value = ''; return await kammerBackup(roh, tag); }
         if (roh && roh.length) {
           // Alte Backups haben Airsoft/Finanzen offen: kurz zwischenlagern, das nächste Entsperren verschlüsselt sie.
           try {
