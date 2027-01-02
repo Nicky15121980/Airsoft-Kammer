@@ -305,7 +305,7 @@ body.tarn[data-hg=carbon]::after{background:linear-gradient(color-mix(in srgb,va
 <div id="tzdefs" aria-hidden="true"></div><img id="hgrund" alt="" hidden><img id="hlogo" alt="" hidden><main id="main"></main>
 <nav id="nav"></nav>
 <script>
-const VERSION = '1.2', STAND = '01.01.2027, 22:40';
+const VERSION = '1.3', STAND = '01.01.2027, 23:00';
 const KEY = 'airsoft-kammer';
 const leer = () => ({ airsoft: [], packl: [], packAkt: '', wartung: [], spiele: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, fiktiv: [], klapp: {}, geaendert: true, backup: null });
 let db = leer();
@@ -425,7 +425,7 @@ async function zu(key, obj) {
   return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)))) };
 }
 const auf = async (key, x) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(x.iv) }, key, unb64(x.data))));
-function sperren() { sperrZahl++; umbauVor = null; spielId = ''; spielE = null; if (vit) { clearInterval(vit.uhr); if (vit.url) URL.revokeObjectURL(vit.url); vit = null; } bestPdf = wartE = null; bestLauf++; wartW = wartVon = ''; if (airTab === 'wartform') airTab = 'wart'; Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
+function sperren() { sperrZahl++; lst = null; umbauVor = null; spielId = ''; spielE = null; if (vit) { clearInterval(vit.uhr); if (vit.url) URL.revokeObjectURL(vit.url); vit = null; } bestPdf = wartE = null; bestLauf++; wartW = wartVon = ''; if (airTab === 'wartform') airTab = 'wart'; Object.assign(tresor, { key: null, roh: null, fidNeu: null, liste: [], bild: null, logo: null, ansicht: 'liste', id: null, entwurf: null, zurueck: null, abVor: null }); werkWahl = werkZug = null; werkText = werkSuche = ''; db = leer(); umz = null; airZurueck(); seite = 'airsoft'; const v = $('#voll'); if (v) v.remove(); }
 async function metaLaden() {
   tresor.meta = await store('readonly', s => s.get('meta')) || null;
   tresor.fid = await store('readonly', s => s.get('faceid')) || null;
@@ -609,7 +609,7 @@ const mehrView = () => `<h1>Mehr</h1><h2>Aussehen</h2><div class="farben">${Obje
   <h2>Backup</h2><p>Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, am besten in iCloud Drive. Das Backup ist verschlüsselt und braucht das Passwort, das beim Sichern galt. Mit derselben Datei holst du deine Daten auch auf den Laptop oder zurück aufs Handy.</p>
   <p>Letztes Backup: ${db.backup ? esc(datum(db.backup)) : 'noch keins'}</p>
   <button class="btn" data-act="export">Backup sichern</button><button class="btn alt" data-act="import">Backup einspielen</button>${dateiFeld}
-  <button class="btn alt" data-act="b-kal">Erinnerung in den Kalender</button><h2>Nick-App</h2><p>Übernimmt Waffen, Teile und Packliste aus einem alten Backup der Nick-App. Alles, was schon in der Kammer liegt, wird dabei ersetzt.</p><button class="btn alt" data-act="import">Aus der Nick-App übernehmen</button><h2>Artikel</h2><button class="btn alt" data-act="i-auf">Artikel importieren</button>${motivWahl()}${logoWahl()}<button class="btn alt" data-act="h-bild">${tresor.bild ? 'Anderes Hintergrundbild wählen' : 'Eigenes Hintergrundbild wählen'}</button><input type="file" id="hdatei" accept="image/*" hidden>${tresor.bild ? '<button class="btn alt" data-act="h-weg">Eigenes Bild löschen</button>' : ''}${verView()}${updateLink()}`;
+  <button class="btn alt" data-act="b-kal">Erinnerung in den Kalender</button><h2>Nick-App</h2><p>Übernimmt Waffen, Teile und Packliste aus einem alten Backup der Nick-App. Alles, was schon in der Kammer liegt, wird dabei ersetzt.</p><button class="btn alt" data-act="import">Aus der Nick-App übernehmen</button><h2>Artikel</h2><button class="btn alt" data-act="al-auf">Artikelliste ausgeben</button><button class="btn alt" data-act="i-auf">Artikel importieren</button>${motivWahl()}${logoWahl()}<button class="btn alt" data-act="h-bild">${tresor.bild ? 'Anderes Hintergrundbild wählen' : 'Eigenes Hintergrundbild wählen'}</button><input type="file" id="hdatei" accept="image/*" hidden>${tresor.bild ? '<button class="btn alt" data-act="h-weg">Eigenes Bild löschen</button>' : ''}${verView()}${updateLink()}`;
 async function tresorKlick(b) {
   const T = tresor, a = b.dataset.act;
   if (a === 't-fidein' || a === 't-fidauf') return faceidKlick(b);
@@ -783,7 +783,7 @@ function backupHinweis() {
 // ---- Airsoft: Kacheln, Waffen liegen samt Fotos als eigene verschlüsselte Einträge (art: 'waffe') ----
 let airTab = 'start', wId = null;
 let wFilter = '';
-const airZurueck = () => { airTab = 'start'; tresor.abVor = null; wFilter = ''; wId = null; eId = null; eVon = null; impListe = bilder = null; };
+const airZurueck = () => { airTab = 'start'; tresor.abVor = null; wFilter = ''; wId = null; eId = null; eVon = null; impListe = bilder = lst = null; };
 const WTYPEN = ['Sturmgewehr', 'Sniper', 'Pistole', 'Shotgun', 'Revolver', 'SMC'];
 const wTyp = x => ({ Gewehr: 'Sturmgewehr', Scharfschützengewehr: 'Sniper' }[x.typ] || x.typ);
 const waffen = () => tresor.liste.filter(x => x.art === 'waffe');
@@ -886,6 +886,7 @@ function airsoftView() {
   if (airTab.startsWith('ausr')) return ausrView();
   if (airTab === 'umbau') return umbauView();
   if (airTab === 'import') return importView();
+  if (airTab === 'ausgabe') return ausgabeView();
   if (airTab === 'form') {
     const e = tresor.entwurf;
     return `<h1>${wId ? 'Bearbeiten' : 'Neue Waffe'}</h1><form data-form="w-waffe">
@@ -1385,10 +1386,11 @@ function nachtragZeile(x, i) {
   return `<div class="row"><label><input type="checkbox" name="i" value="${i}" ${fertig ? '' : 'checked'}>${teilBild(a.fotos.length || !x.foto ? a : { ...a, fotos: [x.foto] })}<div class="grow">${esc(a.name)}<small>${fertig ? 'Kaufpreis schon eingetragen' : `Vorhanden · Preis ${euro(eStueck(a))} → <b>${euro(x.stueck)}</b>`}</small></div></label><input type="number" name="n${i}" aria-label="Menge" inputmode="numeric" min="${montN(a)}" max="999" value="${n}"></div>`;
 }
 function importView() {
+  if (lst) return listeView();
   if (bilder) return bilderView();
-  if (!impListe) return `${pfad('w-start', 'Start')}<h1>Artikel importieren</h1><p>Füg hier deine Liste ein. Übernommen wird erst, wenn du alles gesehen und bestätigt hast.</p>
+  if (!impListe) return `${pfad('w-start', 'Start')}<h1>Artikel importieren</h1><p>Füg hier deine Liste ein oder lade eine Datei. Auch die Artikelliste von deinem anderen Gerät geht hier. Übernommen wird erst, wenn du alles gesehen und bestätigt hast.</p>
     <form data-form="i-pruef"><label>Liste<textarea class="lang" name="text" required placeholder="Zubehör; Magazintaschen; Name; 1; 29,90"></textarea></label><button class="btn">Prüfen</button></form>
-    <button class="btn alt" data-act="i-datei">Aus Datei laden</button><input type="file" id="idatei" accept=".txt,text/plain" hidden>`;
+    <button class="btn alt" data-act="i-datei">Aus Datei laden</button><input type="file" id="idatei" accept=".txt,.json,text/plain,application/json" hidden>`;
   const { teile, fehler } = impListe;
   return `${pfad('i-zurueck', 'Liste')}<h1>${teile.length} Artikel gefunden</h1><p>Stell rechts die Menge ein und nimm den Haken weg, wenn etwas nicht rein soll.</p>
     ${fehler.length ? `<div class="hinweis"><b>Nicht lesbar</b><p>${fehler.slice(0, 8).map(esc).join('<br>')}</p></div>` : ''}
@@ -1399,7 +1401,7 @@ function importKlick(b) {
   const a = b.dataset.act;
   if (a === 'i-datei') return $('#idatei').click();
   if (a === 'i-auf') { seite = 'airsoft'; airZurueck(); airTab = 'import'; }
-  if (a === 'i-zurueck') impListe = bilder = null;
+  if (a === 'i-zurueck') impListe = bilder = lst = null;
   render(); scrollTo(0, 0);
 }
 // ---- Artikelbilder: Zeilen „Bild; Name; data:image/…“ werden über den Namen zugeordnet ----
@@ -1440,12 +1442,14 @@ async function bilderSubmit(form, f) {
   finally { knopf.disabled = false; }
 }
 function importPruefen(text) {
+  if (/^\s*\{/.test(text)) { let d; try { d = JSON.parse(text); } catch (e) { return alert('Die Datei ist beschädigt oder unvollständig.'); } return d.app === LISTE ? listeLesen(d) : alert(d.tresor ? 'Das ist ein Backup, keine Artikelliste. Nimm dafür unter Mehr den Knopf „Backup einspielen“.' : 'Diese Datei kennt die App nicht.'); }
   if (/^\s*Bild\s*;/m.test(text)) { const b = bilderLesen(text); if (!b.length) return alert('In der Datei war kein Bild lesbar.'); bilder = b; render(); return scrollTo(0, 0); }
   const l = importLesen(text);
   if (!l.teile.length) return alert(l.fehler.length ? 'Keine Zeile war lesbar.\n' + l.fehler.slice(0, 3).join('\n') : 'Die Liste ist leer.');
   impListe = l; render(); scrollTo(0, 0);
 }
 async function importSubmit(form, f) {
+  if (form.dataset.form === 'i-liste') return listeSubmit(form);
   if (form.dataset.form === 'i-bilder') return bilderSubmit(form, f);
   if (form.dataset.form === 'i-pruef') return importPruefen(f.text);
   const knopf = form.querySelector('.btn'), wahl = new FormData(form).getAll('i').map(i => [impListe.teile[i], Math.max(0, Math.round(+f['n' + i]) || 0)]);
@@ -1458,6 +1462,108 @@ async function importSubmit(form, f) {
     eBereich = ['kzub', 'waffe', 'koerper', 'technik', 'verbrauch'].find(b => wahl.some(([x]) => x.bereich === b)); impListe = null; airTab = 'ausr'; render(); scrollTo(0, 0);
     alert(erg ? (neu ? neu + ' Artikel neu, ' : '') + erg + ' mit Kaufpreis ergänzt.' : wahl.length + ' Artikel übernommen.');
   } catch (e) { alert('Das hat nicht geklappt. Es wurde nichts übernommen.'); }
+  finally { knopf.disabled = false; }
+}
+
+// ---- Artikelliste ausgeben und auf einem anderen Gerät ergänzen: unverschlüsselt, ohne Wartung, Packlisten und Einstellungen ----
+const LISTE = 'airsoft-kammer-liste', FOTO = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, LID = /^[\w-]{1,60}$/, FEST_IDS = ['meta', 'faceid', 'app', 'hgrund', 'hlogo'];
+let ausgabeFotos = true, lst = null;
+const dateiGeben = async file => {
+  try {
+    if (!MAUS.matches && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  } catch (e) { if (e.name !== 'AbortError') alert('Das hat nicht geklappt.'); }
+};
+const listeAlle = () => [...waffen(), ...['waffe', 'koerper', 'kzub', 'technik', 'verbrauch'].flatMap(b => ausr(b))];
+const mb = n => (n / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' MB';
+function ausgabeView() {
+  const l = listeAlle(), g = summe(l.flatMap(x => x.fotos || []).map(f => f.length));
+  return `${pfad('al-zurueck', 'Mehr')}<h1>Artikelliste ausgeben</h1><p>${wAnzahl()} und ${anz(l.length - waffen().length, 'Artikel', 'Artikel')}.</p>
+    <div class="hinweis"><b>Nicht verschlüsselt</b><p>Wer die Datei hat, kann sie lesen. Speicher sie nur bei dir, nicht auf GitHub.</p></div>
+    <h2>Für dein anderes Gerät</h2><p>Ergänzt dort, was fehlt. Es wird nichts gelöscht. Auf dem anderen Gerät: Mehr, Artikel importieren, Aus Datei laden.</p>
+    <div class="row"><label><input type="checkbox" id="lfotos" ${ausgabeFotos ? 'checked' : ''}><div class="grow">Mit Fotos<small>Die Datei wird etwa ${mb(g)} größer</small></div></label></div>
+    <button class="btn" data-act="al-app">Liste für die App</button>
+    <h2>Für Excel</h2><p>Eine Tabelle zum Ansehen und Ausdrucken, ohne Fotos. Sie lässt sich nicht wieder in die App laden.</p><button class="btn alt" data-act="al-csv">Liste für Excel</button>
+    <p>Wartungsbuch, Spieltage und Packlisten sind nicht dabei. Für eine vollständige Kopie nimm das Backup.</p>`;
+}
+const listeZeile = (x, fotos) => x.art === 'waffe' ? { ...x, fotos: fotos ? x.fotos : [] } : (({ cent, ...r }) => ({ ...r, stueck: eStueck(x), waffen: [], montiert: mont(x), fotos: fotos ? x.fotos : [] }))(x);
+function listeCsv() {
+  const q = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, geld = c => ((c || 0) / 100).toFixed(2).replace('.', ',');
+  const z = [['Bereich', 'Kategorie', 'Name', 'Menge', 'Preis pro Stück', 'Preis gesamt', 'Gekauft am', 'Montiert an', 'Frei', 'Serienteil', 'Notiz']], B = { waffe: 'Waffenzubehör', koerper: 'Hauptteile', kzub: 'Zubehör Ausrüstung', technik: 'Technik und Werkzeug', verbrauch: 'Verbrauch' };
+  waffen().forEach(w => z.push(['Waffen', wTyp(w), w.name, 1, geld(wGesamt(w)), geld(wGesamt(w)), w.datum ? datum(w.datum) : '', '', '', '', w.text]));
+  listeAlle().filter(x => x.art === 'ausr').forEach(x => z.push([B[x.bereich], x.typ, x.name, x.anzahl, geld(eStueck(x)), geld(ePreis(x)), x.datum ? datum(x.datum) : '', montText(x), ['waffe', 'kzub'].includes(x.bereich) ? frei(x) : '', x.serie ? 'ja' : '', x.text]));
+  return '\ufeff' + z.map(r => r.map(q).join(';')).join('\r\n') + '\r\n';
+}
+async function ausgabeKlick(b) {
+  const a = b.dataset.act;
+  if (a === 'al-auf') { seite = 'airsoft'; airZurueck(); airTab = 'ausgabe'; render(); return scrollTo(0, 0); }
+  if (a === 'al-zurueck') { airZurueck(); seite = 'mehr'; render(); return scrollTo(0, 0); }
+  if (b.disabled) return;
+  if (!listeAlle().length) return alert('Es gibt noch nichts auszugeben.');
+  b.disabled = true;
+  try {
+    if (a === 'al-csv') await dateiGeben(new File([listeCsv()], 'airsoft-artikelliste-' + heute() + '.csv', { type: 'text/csv' }));
+    if (a === 'al-app') await dateiGeben(new File([JSON.stringify({ app: LISTE, format: 1, datum: heute(), fotos: ausgabeFotos, eintraege: listeAlle().map(x => listeZeile(x, ausgabeFotos)) })], 'airsoft-artikelliste-' + heute() + '.json', { type: 'application/json' }));
+  } finally { b.disabled = false; }
+}
+// Fremde Datei: nur bekannte Formen übernehmen, Zahlen und Texte begrenzen
+function listeRein(x) {
+  if (!x || typeof x !== 'object' || !LID.test(x.id) || FEST_IDS.includes(x.id) || !['waffe', 'ausr'].includes(x.art) || typeof x.name !== 'string' || !x.name.trim()) return null;
+  const txt = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', ganz = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0)), tag = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '', zahlen = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([i, n]) => LID.test(i) && i !== '__proto__' && ganz(n, 999) > 0).map(([i, n]) => [i, ganz(n, 999)]));
+  const g = { id: x.id, art: x.art, name: x.name.trim().slice(0, 120), typ: txt(x.typ, 40) || 'Sonstiges', datum: tag(x.datum), text: txt(x.text, 5000), fotos: (Array.isArray(x.fotos) ? x.fotos : []).filter(f => typeof f === 'string' && FOTO.test(f)).slice(0, 30) };
+  if (x.art === 'waffe') return { ...g, cent: ganz(x.cent, 1e9), umbauten: (Array.isArray(x.umbauten) ? x.umbauten : []).filter(u => u && typeof u.text === 'string').slice(0, 500).map(u => ({ id: LID.test(u.id) ? u.id : id(), text: u.text.slice(0, 500), cent: ganz(u.cent, 1e9), datum: tag(u.datum) })), tech: Object.fromEntries(TECH.filter(k => x.tech && typeof x.tech[k] === 'string' && x.tech[k]).map(k => [k, x.tech[k].slice(0, 60)])) };
+  if (!['waffe', 'koerper', 'kzub', 'technik', 'verbrauch'].includes(x.bereich)) return null;
+  return { ...g, bereich: x.bereich, anzahl: ganz(x.anzahl, 999), stueck: ganz(x.stueck, 1e9), lager: ganz(x.lager, 999), waffen: [], montiert: zahlen(x.montiert), ...(x.serie === true ? { serie: true } : {}), ...(typeof x.innen === 'string' && /^[\w-]{1,30}$/.test(x.innen) ? { innen: x.innen } : {}), ...(ganz(x.mm, 2000) ? { mm: ganz(x.mm, 2000) } : {}), ...(ganz(x.ringe, 60) ? { ringe: ganz(x.ringe, 60) } : {}), ...(x.ringeW && typeof x.ringeW === 'object' ? { ringeW: Object.fromEntries(Object.entries(x.ringeW).filter(([i]) => LID.test(i) && i !== '__proto__').map(([i, n]) => [i, ganz(n, 60)])) } : {}) };
+}
+const listeKern = x => JSON.stringify([x.name, x.typ, x.datum || '', x.text || '', ...(x.art === 'waffe' ? [x.cent || 0, (x.umbauten || []).map(u => [u.text, u.cent, u.datum || '']), TECH.map(k => (x.tech || {})[k] || '')] : [x.anzahl, eStueck(x), !!x.serie, x.innen || '', +x.mm || 0, +x.ringe || 0, Object.entries(x.ringeW || {}).sort(), Object.entries(mont(x)).sort()])]);
+function listeLesen(d) {
+  if (d.format !== 1 || !Array.isArray(d.eintraege)) return alert('Diese Liste ist beschädigt oder stammt aus einer neueren Version der App.');
+  const gut = d.eintraege.map(listeRein), l = gut.filter(Boolean), da = tresor.liste, um = {}, weg = new Set();
+  // Gleiche Kennung = derselbe Eintrag, sonst zählt der Name im selben Bereich
+  l.forEach(x => { const g = da.find(y => y.id === x.id && y.art === x.art); if (g) { um[x.id] = g.id; weg.add(g.id); } });
+  l.forEach(x => { if (um[x.id]) return; const g = da.find(y => !weg.has(y.id) && y.art === x.art && y.bereich === x.bereich && y.name.trim().toLowerCase() === x.name.toLowerCase()); if (g) { um[x.id] = g.id; weg.add(g.id); } else um[x.id] = da.some(y => y.id === x.id) ? id() : x.id; });
+  const tausch = m => Object.fromEntries(Object.entries(m).filter(([i]) => um[i] || da.some(y => y.id === i)).map(([i, n]) => [um[i] || i, n]));
+  const e = [...new Map(l.map(x => [x.id, x])).values()].map(x => {
+    const y = { ...x, id: um[x.id], ...(x.montiert ? { montiert: tausch(x.montiert) } : {}), ...(x.ringeW ? { ringeW: tausch(x.ringeW) } : {}) }, alt = da.find(q => q.id === y.id);
+    return { y, alt, stand: !alt ? 'neu' : listeKern(alt) === listeKern(y) && (!y.fotos.length || JSON.stringify(y.fotos) === JSON.stringify(alt.fotos || [])) ? 'gleich' : 'anders' };
+  });
+  if (!e.length) return alert('In der Liste war kein Artikel lesbar.');
+  lst = { e, datum: /^\d{4}-\d\d-\d\d$/.test(d.datum || '') ? d.datum : '', kaputt: gut.length - l.length };
+  render(); scrollTo(0, 0);
+}
+function listeView() {
+  const { e } = lst, gleich = e.filter(q => q.stand === 'gleich').length, zeige = (stand, titel, text, an) => { const l = e.map((q, i) => [q, i]).filter(([q]) => q.stand === stand); return l.length ? `<h2>${titel}</h2><p>${text}</p><div class="wahl">${l.map(([{ y, alt }, i]) => `<div class="row"><label><input type="checkbox" name="i" value="${i}" ${an ? 'checked' : ''}>${y.art === 'ausr' ? teilBild(y.fotos.length || !alt ? y : { ...y, fotos: alt.fotos || [] }) : y.fotos[0] ? `<img class="wbild" src="${esc(y.fotos[0])}" alt="">` : ''}<div class="grow">${esc(y.name)}<small>${y.art === 'waffe' ? 'Waffe · ' : ''}${esc(y.typ)}${alt ? '<br>' + listeUnterschied(alt, y) : ` · ${y.art === 'ausr' ? y.anzahl + '× ' + euro(y.stueck) : euro(wGesamt(y))}`}</small></div></label></div>`).join('')}</div>` : ''; };
+  return `${pfad('i-zurueck', 'Import')}<h1>Artikelliste${lst.datum ? ' vom ' + esc(datum(lst.datum)) : ''}</h1><p>${anz(e.length, 'Eintrag', 'Einträge')} gelesen.${gleich ? ` ${gleich} ${gleich === 1 ? 'ist' : 'sind'} schon genauso da.` : ''}${lst.kaputt ? ` ${lst.kaputt} ${lst.kaputt === 1 ? 'war' : 'waren'} nicht lesbar.` : ''}</p>
+    <form data-form="i-liste">${zeige('neu', 'Neu', 'Gibt es hier noch nicht und wird ergänzt.', true)}${zeige('anders', 'Schon da, aber anders', 'Mit Haken gilt der Stand aus der Datei. Ohne Haken bleibt alles, wie es hier ist.', false)}
+    ${e.length > gleich ? '<button class="btn">Übernehmen</button>' : '<p>Es gibt nichts zu übernehmen, beide Geräte sind hier auf demselben Stand.</p>'}</form>`;
+}
+function listeUnterschied(a, y) {
+  const t = [], d = (n, p, q) => { if (p !== q) t.push(`${n}: hier ${esc(p || 'leer')}, Datei ${esc(q || 'leer')}`); };
+  d('Name', a.name, y.name); d('Kategorie', a.typ, y.typ);
+  if (a.art === 'waffe') { d('Wert', euro(wGesamt(a)), euro(wGesamt(y))); d('Technik', techText(a.tech || {}), techText(y.tech)); }
+  else { d('Menge', String(a.anzahl), String(y.anzahl)); d('Stückpreis', euro(eStueck(a)), euro(y.stueck)); const wo = x => Object.entries(x).map(([i, n]) => (n > 1 ? n + '× ' : '') + ((lst.e.find(q => q.y.id === i) || {}).y || basis(i) || { name: '?' }).name).sort().join(', ') || 'frei'; d('Montiert', wo(mont(a)), wo(y.montiert)); }
+  if ((a.datum || '') !== y.datum) d('Gekauft', a.datum && datum(a.datum), y.datum && datum(y.datum));
+  if ((a.text || '') !== y.text) t.push('Notiz ist anders');
+  if (y.fotos.length && JSON.stringify(y.fotos) !== JSON.stringify(a.fotos || [])) t.push(`Fotos: hier ${(a.fotos || []).length}, Datei ${y.fotos.length}`);
+  return t.join('<br>') || 'Kleine Unterschiede';
+}
+async function listeSubmit(form) {
+  const knopf = form.querySelector('.btn'), w = new FormData(form).getAll('i').map(i => lst.e[i]);
+  if (knopf.disabled) return;
+  if (!w.length) return alert('Hak mindestens einen Eintrag an.');
+  const n = w.filter(q => q.stand === 'neu').length, e = w.length - n;
+  if (e && !confirm(anz(e, 'vorhandener Eintrag wird', 'vorhandene Einträge werden') + ' durch den Stand aus der Datei ersetzt. Weiter?')) return;
+  knopf.disabled = true;
+  try {
+    const ids = new Set([...tresor.liste, ...w.map(q => q.y)].map(x => x.id));
+    await vieleSpeichern(w.map(({ y, alt }) => {
+      const x = { ...(alt || {}), ...y, fotos: y.fotos.length ? y.fotos : alt ? alt.fotos || [] : [] };
+      if (alt) { ['serie', 'innen', 'mm', 'ringe', 'ringeW'].forEach(k => { if (!(k in y)) delete x[k]; }); if (x.art === 'ausr') delete x.cent; }
+      if (x.montiert) { let rest = x.anzahl; x.montiert = Object.fromEntries(Object.entries(x.montiert).filter(([i]) => ids.has(i)).map(([i, m]) => { m = Math.min(m, rest); rest -= m; return [i, m]; }).filter(z => z[1] > 0)); }
+      return x;
+    }));
+    lst = null; airZurueck(); render(); scrollTo(0, 0); alert([n && n + ' neu', e && e + ' ersetzt'].filter(Boolean).join(', ') + '. Die Liste ist übernommen.');
+  } catch (err) { alert('Das hat nicht geklappt. Es wurde nichts übernommen.'); }
   finally { knopf.disabled = false; }
 }
 
@@ -3923,6 +4029,7 @@ document.addEventListener('click', e => {
   if ((b.dataset.act || '').startsWith('w-')) return waffeKlick(b);
   if ((b.dataset.act || '').startsWith('e-')) return ausrKlick(b);
   if ((b.dataset.act || '').startsWith('i-')) return importKlick(b);
+  if ((b.dataset.act || '').startsWith('al-')) return ausgabeKlick(b);
   if ((b.dataset.act || '').startsWith('k-')) return packKlick(b);
   if ((b.dataset.act || '').startsWith('n-')) return wartKlick(b);
   if ((b.dataset.act || '').startsWith('r-')) return bestandKlick(b);
@@ -3972,6 +4079,7 @@ document.addEventListener('change', async e => {
   if (e.target.dataset.mont) return umbauHaken(e.target);
   if (e.target.dataset.um !== undefined) return umlegen(e.target);
   if (e.target.id === 'ekatb') { eBereich = e.target.value; katEdit = null; return render(); }
+  if (e.target.id === 'lfotos') { ausgabeFotos = e.target.checked; return; }
   if (e.target.id === 'idatei' && e.target.files[0]) { const d = e.target.files[0]; try { importPruefen(await d.text()); } catch (err) { alert('Die Datei ließ sich nicht lesen.'); } e.target.value = ''; return; }
   if (e.target.id === 'eziel') { $('#eneu').hidden = e.target.value !== 'neu'; return; }
   if (e.target.id === 'ekat') {
@@ -4015,6 +4123,7 @@ document.addEventListener('change', async e => {
     try {
       const neu = JSON.parse(await e.target.files[0].text());
       if (neu.app === 'nick-app') { umzugLesen(neu); e.target.value = ''; return; }
+      if (neu.app === LISTE) { alert('Das ist eine Artikelliste, kein Backup. Nimm dafür den Knopf „Artikel importieren“.'); e.target.value = ''; return; }
       if (neu.app !== 'airsoft-kammer') throw 0;
       const v2 = neu.format === 3;
       const ok = (v2 ? Array.isArray(neu.tresor) && neu.tresor.length > 0 : Array.isArray(neu.airsoft) && Array.isArray(neu.finanzen) && neu.finanzen.every(x => Number.isFinite(x.cent) && typeof x.datum === 'string'))
