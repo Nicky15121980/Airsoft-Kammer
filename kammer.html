@@ -314,15 +314,15 @@ body.tarn[data-hg=carbon]::after{background:linear-gradient(color-mix(in srgb,va
 .wschild{position:absolute;max-width:210px;overflow:hidden;border-radius:4px;background:#fff;color:#1b2126;box-shadow:0 2px 5px rgba(0,0,0,.4);font-size:12px;line-height:1.25;white-space:nowrap}.wschild b{display:block;overflow:hidden;text-overflow:ellipsis;padding:3px 8px;background:#173a5e;color:#fff;font-size:12px}.wschild i{display:inline-block;padding:4px 0 5px 8px;font-style:normal;font-weight:600}.wschild i:last-child{padding-right:8px}
 @media (min-width:620px){.wband{flex-wrap:nowrap;padding-top:9px;padding-bottom:9px}.wband h1{font-size:28px}.wtabs{order:2;flex-basis:auto}.wband>button{order:3}.wtabs button{flex:none}.wschild{max-width:260px;font-size:13.500px}.wschild b{font-size:13.500px}}
 @media (min-width:1000px){.wdecke i:nth-child(1){left:12.500%}.wdecke i:nth-child(2){left:37.500%}.wdecke i:nth-child(3){left:62.500%}.wdecke i:nth-child(4){display:block;left:87.500%}.wflaeche{background:radial-gradient(ellipse 15% 560px at 12.500% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 15% 560px at 37.500% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 15% 560px at 62.500% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 15% 560px at 87.500% -20px,rgba(255,243,207,.55),transparent 75%),linear-gradient(90deg,rgba(0,0,0,.14),transparent 12% 88%,rgba(0,0,0,.14)),linear-gradient(transparent,rgba(38,50,58,.34) 900px),repeating-linear-gradient(#eef0f1 0 43px,#fbfbfb 43px 45px,#8d9396 45px 47px,#4d5255 47px 49px,#d3d6d8 49px 50px)}}
-</style>
+details.grp{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}details.grp>summary{padding-left:28px!important;min-height:52px!important}details.grp>summary span{font-weight:600;font-size:16px}details.grp>.item,details.grp>.row{padding-left:28px}details.grp:not([open])>summary::after{transform:rotate(45deg);margin-top:-4px}.grk{justify-content:flex-start}.grz{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;min-height:44px}.grz small{display:block}.laptop details.kat>.grp,.laptop details.kat>.grk{grid-column:1/-1}\n</style>
 </head>
 <body>
 <div id="tzdefs" aria-hidden="true"></div><img id="hgrund" alt="" hidden><img id="hlogo" alt="" hidden><main id="main"></main>
 <nav id="nav"></nav>
 <script>
-const VERSION = '1.4', STAND = '02.01.2027, 11:45';
+const VERSION = '1.5', STAND = '02.01.2027, 12:30';
 const KEY = 'airsoft-kammer';
-const leer = () => ({ airsoft: [], packl: [], packAkt: '', wartung: [], spiele: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, fiktiv: [], klapp: {}, geaendert: true, backup: null });
+const leer = () => ({ airsoft: [], packl: [], packAkt: '', wartung: [], spiele: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, gruppen: {}, grAuto: false, fiktiv: [], klapp: {}, geaendert: true, backup: null });
 let db = leer();
 // Bis zur App-Sperre lagen Airsoft und Finanzen offen im localStorage; oeffnen() übernimmt sie verschlüsselt.
 const altLesen = () => { try { return { ...leer(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return null; } };
@@ -473,6 +473,7 @@ async function oeffnen(roh) {
   if (lg) try { logo = await auf(key, lg); } catch (e) {}
   Object.assign(tresor, { roh, key, liste, bild, logo });
   if (kaputt) setTimeout(() => alert(anz(kaputt, 'Eintrag ließ', 'Einträge ließen') + ' sich nicht lesen und ' + (kaputt === 1 ? 'fehlt' : 'fehlen') + ' in der Ansicht. Alles andere ist da. Am sichersten ist jetzt dein letztes Backup.'), 300);
+  try { await gErstmals(); } catch (e) {}
   // Offene Altdaten erst löschen, wenn die verschlüsselte Fassung sicher liegt.
   if (sicher) try { localStorage.removeItem(KEY); } catch (e) {}
 }
@@ -1089,6 +1090,85 @@ async function anbauSubmit(form) {
   finally { knopf.disabled = false; }
 }
 // Kategorien frei anlegen, umbenennen und löschen. Feste Namen steuern die App (Internals, BB, Gas) und bleiben.
+// ---- Eigene Gruppen innerhalb der Kategorien. Alle Internals teilen sich eine Liste. Artikel merken sich nur die Kennung (x.gr) ----
+const GINT = 'waffe|Internals', GSTART = [{ id: 'g-kammer', name: 'Hop-Up Kammer' }, { id: 'g-ventile', name: 'Ventile' }, { id: 'g-bucking', name: 'Hop-Up Bucking' }];
+const gKey = (b, typ) => b === 'waffe' && /^Internals( |$)/.test(typ) ? GINT : b + '|' + typ;
+const gListe = k => (db.gruppen || {})[k] || (k === GINT ? GSTART : []);
+const gVon = x => x.gr && x.art === 'ausr' ? gListe(gKey(x.bereich, x.typ)).find(g => g.id === x.gr) || null : null;
+const gName = x => x.gruppe !== undefined ? x.gruppe : (gVon(x) || {}).name || '';
+const gTeile = k => ausr(k.slice(0, k.indexOf('|'))).filter(x => gKey(x.bereich, x.typ) === k);
+const gTitel = k => k === GINT ? 'Internals' : k.slice(k.indexOf('|') + 1);
+const gSetzen = (k, l) => { db.gruppen = { ...(db.gruppen || {}), [k]: l }; save(); };
+const gFinden = (k, n) => gListe(k).find(g => g.name.toLowerCase() === n.trim().toLowerCase());
+const gAnlegen = (k, n) => { const da = gFinden(k, n); if (da) return da.id; const g = { id: id(), name: n }; gSetzen(k, [...gListe(k), g]); return g.id; };
+// Passt ein Teil zum Namen der Gruppe? Bei Internals zählt die erkannte Art, sonst der Artikelname
+const GART = [[/kammer|chamber|hop.?up.?unit/i, ['hop']], [/buc?king|backing|gummi|rubber/i, ['gummi']], [/ventil|valve|npas/i, ['npas', 'ventil']], [/lauf|l(ä|ae)ufe|barrel/i, ['lauf']], [/nub|tensioner/i, ['nub']], [/nozzle|d(ü|ue)se/i, ['duese']], [/engine|hpa|luft/i, ['hpa', 'frac']], [/frac/i, ['frac']], [/motor/i, ['motor']], [/gear.?box/i, ['box']], [/feder|spring/i, ['feder']], [/zahnr|gears?\b/i, ['raeder']], [/abzug|abz(ü|ue)ge|trigger/i, ['abzug']], [/blow.?back|bbu/i, ['block']], [/piston|kolben/i, ['kopf']], [/hammer|h(ä|ae)mmer/i, ['hammer']], [/fang|catch/i, ['fang']], [/feed|zufuhr/i, ['zufuhr']], [/short.?stroke/i, ['kurz']], [/elektr|mosfet|platine/i, ['platine']], [/dicht|o-?ring/i, ['ring']]];
+const gArt = x => /ventil(e|set)?\b/i.test(x.name) && !/piston/i.test(x.name) && ['teil', 'npas'].includes(innenVon(x).k) ? 'ventil' : innenVon(x).k;
+function gPasst(g, x) {
+  if (gKey(x.bereich, x.typ) === GINT) { const a = gArt(x), r = GART.filter(q => q[0].test(g.name)); if (r.length) return r.some(q => q[1].includes(a)); }
+  const w = kern(g.name), s = w.length > 5 ? w.replace(/(en|er|e|n|s)$/, '') : w;
+  return s.length > 2 && kern(x.name).includes(s);
+}
+const gRaten = x => { const t = gListe(gKey(x.bereich, x.typ)).filter(g => gPasst(g, x)); return t.length === 1 ? { ...x, gr: t[0].id } : x; };
+// Einmal nach dem Entsperren: bekannte Kammern, Buckings und Ventile einsortieren
+async function gErstmals() {
+  if (db.grAuto || !tresor.key) return;
+  const l = gTeile(GINT).filter(x => !x.gr).map(gRaten).filter(x => x.gr);
+  db.grAuto = true; if (l.length) await vieleSpeichern(l); else save();
+}
+// Inhalt einer Kategorie: nach Gruppen geteilt, sobald mindestens ein Teil eine Gruppe hat
+function gInhalt(vor, b, typ, l, zeile, knopf) {
+  const k = gKey(b, typ), g = gListe(k), stk = t => anz(t.length, 'Artikel', 'Artikel') + ' · ' + summe(t.map(x => x.anzahl)) + ' Stück', r = l.some(gVon) ? [...g.map(q => [q.id, q.name, l.filter(x => gVon(x) === q)]), ['', 'Ohne Gruppe', l.filter(x => !gVon(x))]].filter(q => q[2].length).map(([i, n, t]) => kategorie(vor + '|' + typ + '|' + (i || 'ohne'), n, stk(t), '', t.map(zeile).join('')).replace('class="kat"', 'class="kat grp"')).join('') : l.map(zeile).join('');
+  return r + (knopf ? `<div class="row grk"><button class="kbtn" data-act="ug-auf" data-k2="${esc(k)}">${g.length ? 'Gruppen verwalten' : 'In Gruppen aufteilen'}</button></div>` : '');
+}
+const gWahl = (b, typ, gr, neu) => { const k = gKey(b, typ), l = gListe(k); return `${neu ? '<option value="auto">Automatisch erkennen</option>' : ''}<option value="">Ohne Gruppe</option>${l.map(g => `<option value="${esc(g.id)}" ${g.id === gr ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}`; };
+const gFeld = (b, typ, gr, neu) => gListe(gKey(b, typ)).length ? `<label>Gruppe<select name="gr">${gWahl(b, typ, gr, neu)}</select></label>` : '';
+// ---- Gruppen verwalten und Teile zuordnen ----
+let grK = '', grId = '', grEdit = '';
+function gView() {
+  const l = gListe(grK), teile = gTeile(grK);
+  if (airTab === 'ausrgrteile') {
+    const g = l.find(q => q.id === grId); if (!g) { airTab = 'ausrgr'; return gView(); }
+    const s = teile.sort(SORT.name[1]), drin = s.filter(x => gVon(x) === g), vor = s.filter(x => !gVon(x) && gPasst(g, x)), frei2 = s.filter(x => !gVon(x) && !vor.includes(x)), andere = s.filter(x => gVon(x) && gVon(x) !== g);
+    const block = (t, q, an) => q.length ? `<div class="wahl"><p>${t}</p>${q.map(x => `<div class="row"><label><input type="checkbox" name="t" value="${esc(x.id)}" ${an ? 'checked' : ''}>${teilBild(x)}<div class="grow">${esc(x.name)}<small>${esc(x.typ)}${gVon(x) && gVon(x) !== g ? ' · jetzt in ' + esc(gVon(x).name) : ''}</small></div></label></div>`).join('')}</div>` : '';
+    return `${pfad('ug-zurueck', 'Gruppen')}<h1>${esc(g.name)}</h1><p>Hak an, was in diese Gruppe gehört.${vor.length ? ' Passende Teile sind schon vorgeschlagen.' : ''}</p>
+      <form data-form="ug-teile">${block('Vorschläge', vor, true)}${block('Schon drin', drin, true)}${block('Ohne Gruppe', frei2, false)}${block('In anderen Gruppen', andere, false)}${s.length ? '<button class="btn">Speichern</button>' : '<p>Hier gibt es noch keine Artikel.</p>'}</form>`;
+  }
+  const ohne = teile.filter(x => !gVon(x)).length;
+  return `${pfad('ug-fertig', BTITEL[eBereich])}<h1>Gruppen</h1><p>${grK === GINT ? 'Gelten für alle Internals: Sturmgewehr, Pistole, Sniper und die übrigen.' : 'Gelten für „' + esc(gTitel(grK)) + '“.'} Tipp auf eine Gruppe, um Teile zuzuordnen.</p>
+    <form data-form="ug-neu"><input name="name" placeholder="Name der neuen Gruppe" aria-label="Name der neuen Gruppe" maxlength="40" required><button class="btn">+ Gruppe anlegen</button></form>
+    <div class="katl">${l.map((g, i) => { const n = teile.filter(x => gVon(x) === g).length; return grEdit === g.id ? `<form class="row" data-form="ug-name"><input name="name" value="${esc(g.name)}" aria-label="Neuer Name" maxlength="40" required><button class="btn">Speichern</button></form>` : `<div class="row"><button class="grow grz" data-act="ug-teile" data-k2="${esc(g.id)}">${esc(g.name)}<small>${n ? n + ' Artikel' : 'leer'}</small></button>${i ? `<button class="del" data-act="ug-hoch" data-k2="${esc(g.id)}" aria-label="${esc(g.name)} nach oben">↑</button>` : ''}<button class="kbtn" data-act="ug-edit" data-k2="${esc(g.id)}">Umbenennen</button><button class="del" data-act="ug-weg" data-k2="${esc(g.id)}" aria-label="${esc(g.name)} löschen">×</button></div>`; }).join('')}${ohne && l.length ? `<div class="row"><div class="grow">Ohne Gruppe<small>${ohne} Artikel</small></div></div>` : ''}</div>`;
+}
+function gKlick(b) {
+  const a = b.dataset.act, k = b.dataset.k2, l = gListe(grK), y = scrollY;
+  if (a === 'ug-auf') { grK = k; grEdit = ''; airTab = 'ausrgr'; }
+  if (a === 'ug-fertig') { airTab = 'ausr'; grEdit = ''; }
+  if (a === 'ug-zurueck') airTab = 'ausrgr';
+  if (a === 'ug-teile') { grId = k; grEdit = ''; airTab = 'ausrgrteile'; }
+  if (a === 'ug-edit') { grEdit = k; render(); scrollTo(0, y); const i = $('[data-form=ug-name] input'); i.focus(); return i.select(); }
+  if (a === 'ug-hoch') { const i = l.findIndex(g => g.id === k), n = [...l]; if (i > 0) [n[i - 1], n[i]] = [n[i], n[i - 1]]; gSetzen(grK, n); render(); return scrollTo(0, y); }
+  if (a === 'ug-weg') {
+    const g = l.find(q => q.id === k), n = gTeile(grK).filter(x => x.gr === k).length;
+    if (!g || !confirm('Gruppe „' + g.name + '“ löschen?' + (n ? ' ' + (n === 1 ? 'Der Artikel darin bleibt' : 'Die ' + n + ' Artikel darin bleiben') + ' erhalten und ' + (n === 1 ? 'kommt' : 'kommen') + ' nach „Ohne Gruppe“.' : ''))) return;
+    gSetzen(grK, l.filter(q => q.id !== k)); render(); return scrollTo(0, y);
+  }
+  render(); scrollTo(0, 0);
+}
+async function gSubmit(form, f) {
+  const art = form.dataset.form, n = katName(f.name || ''), l = gListe(grK);
+  if (art !== 'ug-teile') {
+    if (!n) return alert('Gib der Gruppe einen Namen.');
+    const da = gFinden(grK, n), y = scrollY;
+    if (da && !(art === 'ug-name' && da.id === grEdit)) return alert('„' + da.name + '“ gibt es schon.');
+    if (n.toLowerCase() === 'ohne gruppe') return alert('Dieser Name ist schon vergeben.');
+    if (art === 'ug-name') { gSetzen(grK, l.map(g => g.id === grEdit ? { ...g, name: n } : g)); grEdit = ''; render(); return scrollTo(0, y); }
+    grId = gAnlegen(grK, n); airTab = gTeile(grK).length ? 'ausrgrteile' : 'ausrgr'; render(); return scrollTo(0, 0);
+  }
+  const knopf = form.querySelector('.btn'), an = new Set(new FormData(form).getAll('t')); if (knopf.disabled) return;
+  const neu = gTeile(grK).filter(x => an.has(x.id) !== ((gVon(x) || {}).id === grId)).map(x => { const z = { ...x, gr: grId }; if (!an.has(x.id)) delete z.gr; return z; });
+  knopf.disabled = true;
+  try { if (neu.length) await vieleSpeichern(neu); airTab = 'ausrgr'; render(); scrollTo(0, 0); } catch (e) { alert('Das hat nicht geklappt. Es wurde nichts geändert.'); } finally { knopf.disabled = false; }
+}
 let katEdit = null, katVon = '';
 const katFest = k => FESTE.includes(k) || /^Internals /.test(k) || k === 'Sonstiges' || k === UNSORTIERT;
 const katName = s => s.replace(/[;|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -1121,7 +1201,8 @@ async function katSubmit(form, f) {
     if (!alt || n === alt) { katEdit = null; return render(); }
     if (da && da !== alt && !confirm('„' + da + '“ gibt es schon. Beide zusammenlegen?')) return;
     const ziel = da && da !== alt ? da : n;
-    await vieleSpeichern(ausr(b).filter(x => x.typ === alt).map(x => ({ ...x, typ: ziel })));
+    const k1 = gKey(b, alt), k2 = gKey(b, ziel), um = {}; if (k1 !== k2 && gListe(k1).length) { const da2 = [...gListe(k2)]; gListe(k1).forEach(g => { const q = da2.find(y => y.name.toLowerCase() === g.name.toLowerCase()); um[g.id] = q ? q.id : g.id; if (!q) da2.push(g); }); gSetzen(k2, da2); }
+    await vieleSpeichern(ausr(b).filter(x => x.typ === alt).map(x => ({ ...x, typ: ziel, ...(um[x.gr] ? { gr: um[x.gr] } : {}) })));
     if (!tresor.key) return;
     if (ziel === n) katEinblenden(b, n);
     katAusblenden(b, alt); db.kName = db.kName || {}; db.kName[b] = { ...(db.kName[b] || {}), [alt]: ziel };
@@ -1255,7 +1336,7 @@ function umbauView() {
     return `<div class="row"><label><input type="checkbox" data-mont="${esc(x.id)}" ${n ? 'checked' : ''}>${teilBild(x)}<div class="grow">${esc(x.name)}<small>${!x.anzahl ? 'Menge ist 0' : f ? f + ' von ' + x.anzahl + (istFest(x) ? ' verfügbar' : ' frei') : n && !wo ? 'Alle hier montiert' : 'Nichts frei'}${wo ? (istFest(x) ? ' · bei ' : ' · an ') + esc(wo) : ''}</small></div></label>${n && x.anzahl > 1 ? stepper(n, 'e-minus', 'e-plus', x.id, true, f > 0) : ''}</div>`;
   };
   return `${pfad('e-fertig', esc(w.name))}<h1>${ART[umbauArt][2]}</h1><p>Hak an, was gerade ${ART[umbauArt][3]} ist. Gespeichert wird sofort.</p><button class="btn alt" data-act="e-neufuer">+ ${ART[umbauArt][4]} anlegen</button>
-    ${alleKlappen(new Set(l.map(x => x.typ)).size)}${kats(umbauBereich).sort((p, q) => rang(p) - rang(q)).map(n => [n, l.filter(x => x.typ === n)]).filter(g => g[1].length).map(([n, g], i, a) => { const da = summe(g.map(x => mont(x)[w.id] || 0)); return kategorie('m|' + umbauBereich + '|' + n, n, g.length + ' Artikel', da ? da + '× dran' : '', g.map(zeile).join(''), a.length === 1 || n === eigen); }).join('') || '<p class="nach">' + ART[umbauArt][5] + '</p>'}
+    ${alleKlappen(new Set(l.map(x => x.typ)).size)}${kats(umbauBereich).sort((p, q) => rang(p) - rang(q)).map(n => [n, l.filter(x => x.typ === n)]).filter(g => g[1].length).map(([n, g], i, a) => { const da = summe(g.map(x => mont(x)[w.id] || 0)); return kategorie('m|' + umbauBereich + '|' + n, n, g.length + ' Artikel', da ? da + '× dran' : '', gInhalt('m|' + umbauBereich, umbauBereich, n, g, zeile), a.length === 1 || n === eigen); }).join('') || '<p class="nach">' + ART[umbauArt][5] + '</p>'}
     ${l.length ? '<button class="btn" data-act="e-fertig">Fertig</button>' : ''}`;
 }
 let montLaeuft = false;
@@ -1283,11 +1364,12 @@ function ausrView() {
   if (airTab === 'ausranbau') return anbauView();
   if (airTab === 'ausrzu') return zuweisView();
   if (airTab === 'ausrkat') return katView();
+  if (airTab === 'ausrgr' || airTab === 'ausrgrteile') return gView();
   if (airTab === 'ausrform') {
     const e = tresor.entwurf;
     return `<h1>${eId ? 'Bearbeiten' : NEU[e.bereich] || 'Neues Zubehör'}</h1><form data-form="e-teil">
       <input name="name" placeholder="Name / Modell" value="${esc(e.name)}" required maxlength="80">
-      <select name="typ" aria-label="Kategorie">${kats(e.bereich).map(n => `<option ${n === e.typ ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <select name="typ" aria-label="Kategorie">${kats(e.bereich).map(n => `<option ${n === e.typ ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div id="grfeld">${gFeld(e.bereich, e.typ, e.gr, !eId)}</div>
       ${e.bereich === 'waffe' ? innenFelder(e) + ringFeld(e) : ''}<label>Menge<input name="anzahl" type="number" inputmode="numeric" min="0" max="999" value="${e.anzahl}" required></label>
       <label>Kaufdatum (optional)<input name="datum" type="date" value="${esc(e.datum)}"></label>
       <label>Preis pro Stück (optional)<input name="betrag" inputmode="decimal" placeholder="z. B. 89,90" value="${betragFeld(eStueck(e))}"></label>
@@ -1302,13 +1384,13 @@ function ausrView() {
     const von = eVon && basis(eVon), haupt = x.bereich === 'koerper', inn = istInnen(x) && innenVon(x);
     return `${von ? pfad('e-vonwaffe', esc(von.name)) : pfad('e-liste', BTITEL[x.bereich])}<h1>${esc(x.name)}</h1>
       <div class="fotos">${x.fotos.map((f, i) => `<img src="${esc(f)}" data-voll="${i}" alt="Foto ${i + 1}">`).join('')}</div>
-      ${haupt && komplett(x) ? `<div class="held"><p>Komplett mit Zubehör</p><div class="sum">${euro(komplett(x))}</div><p class="nach">${esc(x.name)} allein: <b>${euro(ePreis(x))}</b></p></div>` : ''}<div class="row"><div class="grow">Menge${!haupt && standText(x) && !montN(x) && !istFest(x) ? `<small>${standText(x)}</small>` : ''}${!haupt && montN(x) && !istFest(x) ? `<small>${frei(x)} frei</small>` : ''}</div>${stepper(x.anzahl, 'e-mminus', 'e-mplus', x.id, x.anzahl > montN(x), x.anzahl < 999)}</div><label class="sort">Kategorie<select id="ekat">${katAlle(x.bereich, x.typ)}</select></label>${istFest(x) ? `<h2>Gehört zu</h2>${umZeilen(x) || '<p>Trag zuerst eine Menge ein.</p>'}<div class="nach"></div>` : x.bereich === 'waffe' || x.bereich === 'kzub' ? feld('Montiert an', esc(montText(x)) || 'Gerade nirgends') : ''}${feld('Gekauft am', x.datum && esc(datum(x.datum)))}${feld(x.serie ? 'Wert' : 'Preis pro Stück', x.serie ? 'Serienteil, im Waffenpreis enthalten' : eStueck(x) ? euro(eStueck(x)) : '')}${feld('Preis insgesamt', ePreis(x) && x.anzahl > 1 ? euro(ePreis(x)) : '')}${inn ? feld('In der Zeichnung', `<span class="inzeile">${innenKlein(x)}<span>${esc(inn.art)}${inn.k === 'lauf' ? inn.mm ? ', ' + inn.mm + ' mm lang' : '<br>Länge fehlt, trag sie unter Bearbeiten ein' : ''}</span></span>`) : ''}${feld('Notiz', esc(x.text))}
+      ${haupt && komplett(x) ? `<div class="held"><p>Komplett mit Zubehör</p><div class="sum">${euro(komplett(x))}</div><p class="nach">${esc(x.name)} allein: <b>${euro(ePreis(x))}</b></p></div>` : ''}<div class="row"><div class="grow">Menge${!haupt && standText(x) && !montN(x) && !istFest(x) ? `<small>${standText(x)}</small>` : ''}${!haupt && montN(x) && !istFest(x) ? `<small>${frei(x)} frei</small>` : ''}</div>${stepper(x.anzahl, 'e-mminus', 'e-mplus', x.id, x.anzahl > montN(x), x.anzahl < 999)}</div><label class="sort">Kategorie<select id="ekat">${katAlle(x.bereich, x.typ)}</select></label>${gListe(gKey(x.bereich, x.typ)).length ? `<label class="sort">Gruppe<select id="egr">${gWahl(x.bereich, x.typ, x.gr)}</select></label>` : ''}${istFest(x) ? `<h2>Gehört zu</h2>${umZeilen(x) || '<p>Trag zuerst eine Menge ein.</p>'}<div class="nach"></div>` : x.bereich === 'waffe' || x.bereich === 'kzub' ? feld('Montiert an', esc(montText(x)) || 'Gerade nirgends') : ''}${feld('Gekauft am', x.datum && esc(datum(x.datum)))}${feld(x.serie ? 'Wert' : 'Preis pro Stück', x.serie ? 'Serienteil, im Waffenpreis enthalten' : eStueck(x) ? euro(eStueck(x)) : '')}${feld('Preis insgesamt', ePreis(x) && x.anzahl > 1 ? euro(ePreis(x)) : '')}${inn ? feld('In der Zeichnung', `<span class="inzeile">${innenKlein(x)}<span>${esc(inn.art)}${inn.k === 'lauf' ? inn.mm ? ', ' + inn.mm + ' mm lang' : '<br>Länge fehlt, trag sie unter Bearbeiten ein' : ''}</span></span>`) : ''}${feld('Notiz', esc(x.text))}
       ${haupt ? montListe(x, '') + '<button class="btn" data-act="e-basis">+ Zubehör</button>' : ''}${packWahl()}<button class="btn ${haupt ? 'alt' : ''}" data-act="e-pack">Auf die Packliste</button><button class="btn alt" data-act="e-bearbeiten">Bearbeiten</button><button class="btn alt weg" data-act="e-weg">Löschen</button>`;
   }
   const l = ausr(eBereich).sort(SORT.name[1]);
   return `${pfad('w-start', 'Start')}<h1>${BTITEL[eBereich]}</h1>${eBereich !== 'koerper' && eBereich !== 'kzub' ? '' : `<div class="tabs"><button data-act="e-koerper" class="${eBereich === 'koerper' ? 'on' : ''}">Hauptteile</button><button data-act="e-kzub" class="${eBereich === 'kzub' ? 'on' : ''}">Zubehör</button></div>`}
     ${eBereich === 'waffe' && !db.uebernommen && umbautenAlle().length ? `<div class="hinweis"><b>Technische Änderungen übernehmen</b><p>Bei deinen Waffen ${umbautenAlle().length === 1 ? 'steht 1 Eintrag, der' : 'stehen ' + umbautenAlle().length + ' Einträge, die'} ins Zubehör ${umbautenAlle().length === 1 ? 'kann' : 'können'}.</p><button class="btn" data-act="e-ueber">Auswählen und übernehmen</button></div>` : ''}<button class="btn" data-act="e-neu">+ ${NEU[eBereich] || 'Neues Zubehör'}</button>
-    ${eBereich === 'waffe' && offenAlle() ? `<div class="hinweis"><b>Magazine und Akkus zuweisen</b><p>${anz(offenAlle(), 'Stück gehört', 'Stück gehören')} noch zu keiner Waffe.</p><button class="btn" data-act="e-zu">Jetzt zuweisen</button></div>` : ''}${eBereich === 'waffe' && anbauOffen().length ? `<div class="hinweis"><b>Anbauteile neu einteilen</b><p>${anz(anbauOffen().length, 'Teil liegt', 'Teile liegen')} noch unter Universal, Sturmgewehr oder Sniper.</p><button class="btn" data-act="e-anbau">Jetzt einteilen</button></div>` : ''}${eBereich === 'waffe' && l.some(offenUni) ? '<button class="btn alt" data-act="e-verteil">Internals aufteilen</button>' : ''}${alleKlappen(new Set(l.map(x => x.typ)).size)}${kats(eBereich).map(n => [n, l.filter(x => x.typ === n)]).filter(g => g[1].length).map(([n, g]) => { const s = summe(g.map(eBereich === 'koerper' ? komplett : ePreis)); return kategorie(eBereich + '|' + n, n, eBereich === 'koerper' ? anz(g.length, 'Teil', 'Teile') : g.length + ' Artikel · ' + summe(g.map(x => x.anzahl)) + ' Stück' + (g.some(offenN) ? ' · ' + summe(g.map(offenN)) + ' zuweisen' : '') + (n2 => n2 ? ' · ' + n2 + ' frei' : '')(summe(g.map(x => x.bereich === 'kzub' ? frei(x) : freiWert(x)))), s ? euro(s) : '', g.map(ausrZeile).join('')); }).join('') || `<p class="nach">${{ koerper: 'Hier kommen Plattenträger, Helm, Battlebelt und Kleidung rein. Zubehör montierst du dann daran.', kzub: 'Hier kommen Magazintaschen, Holster, Lampen und Patches rein. Schon eingetragene Teile holst du bei den Hauptteilen über „Teile verschieben“ hierher.', waffe: 'Hier kommen Magazine, Visiere, Akkus und anderes Zubehör rein.', technik: 'Hier kommen Kompressor, Chrono, Speedloader, Ladegeräte und Koffer rein.', verbrauch: 'Hier kommen BBs und Gas rein. Ihr Wert zählt nicht zum Gesamtwert.' }[eBereich]}</p>`}
+    ${eBereich === 'waffe' && offenAlle() ? `<div class="hinweis"><b>Magazine und Akkus zuweisen</b><p>${anz(offenAlle(), 'Stück gehört', 'Stück gehören')} noch zu keiner Waffe.</p><button class="btn" data-act="e-zu">Jetzt zuweisen</button></div>` : ''}${eBereich === 'waffe' && anbauOffen().length ? `<div class="hinweis"><b>Anbauteile neu einteilen</b><p>${anz(anbauOffen().length, 'Teil liegt', 'Teile liegen')} noch unter Universal, Sturmgewehr oder Sniper.</p><button class="btn" data-act="e-anbau">Jetzt einteilen</button></div>` : ''}${eBereich === 'waffe' && l.some(offenUni) ? '<button class="btn alt" data-act="e-verteil">Internals aufteilen</button>' : ''}${alleKlappen(new Set(l.map(x => x.typ)).size)}${kats(eBereich).map(n => [n, l.filter(x => x.typ === n)]).filter(g => g[1].length).map(([n, g]) => { const s = summe(g.map(eBereich === 'koerper' ? komplett : ePreis)); return kategorie(eBereich + '|' + n, n, eBereich === 'koerper' ? anz(g.length, 'Teil', 'Teile') : g.length + ' Artikel · ' + summe(g.map(x => x.anzahl)) + ' Stück' + (g.some(offenN) ? ' · ' + summe(g.map(offenN)) + ' zuweisen' : '') + (n2 => n2 ? ' · ' + n2 + ' frei' : '')(summe(g.map(x => x.bereich === 'kzub' ? frei(x) : freiWert(x)))), s ? euro(s) : '', gInhalt(eBereich, eBereich, n, g, ausrZeile, true)); }).join('') || `<p class="nach">${{ koerper: 'Hier kommen Plattenträger, Helm, Battlebelt und Kleidung rein. Zubehör montierst du dann daran.', kzub: 'Hier kommen Magazintaschen, Holster, Lampen und Patches rein. Schon eingetragene Teile holst du bei den Hauptteilen über „Teile verschieben“ hierher.', waffe: 'Hier kommen Magazine, Visiere, Akkus und anderes Zubehör rein.', technik: 'Hier kommen Kompressor, Chrono, Speedloader, Ladegeräte und Koffer rein.', verbrauch: 'Hier kommen BBs und Gas rein. Ihr Wert zählt nicht zum Gesamtwert.' }[eBereich]}</p>`}
     ${l.length ? `<h2>Gesamt${eBereich === 'koerper' && l.some(traegtZub) ? ' mit Zubehör' : ''}: ${euro(summe(l.map(eBereich === 'koerper' ? komplett : ePreis)))}</h2>${packWahl()}<button class="btn alt" data-act="e-packalle">Alles auf die Packliste</button><button class="btn alt" data-act="e-schieb">Teile verschieben</button>` : ''}<button class="btn alt" data-act="e-kat">Kategorien verwalten</button>${eBereich === 'waffe' && db.uebernommen && umbautenAlle().length ? '<button class="btn alt" data-act="e-ueber">Technische Änderungen übernehmen</button>' : ''}`;
 }
 async function ausrKlick(b) {
@@ -1358,8 +1440,8 @@ async function ausrSubmit(form, f) {
   if (innenWerte(f) === null) return alert('Bitte bei der Lauflänge eine Zahl zwischen 50 und 700 eingeben, z. B. 455');
   knopf.disabled = true;
   try {
-    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), ...innenWerte(f), ...ringWerte(e, f, name), text: f.text.trim(), fotos: e.fotos };
-    await waffeSpeichern(x); eBereich = x.bereich; eId = e.fuer ? null : x.id; tresor.entwurf = null; airTab = e.fuer ? 'umbau' : 'ausrdetail'; render(); scrollTo(0, 0);
+    const x = { id: eId || id(), art: 'ausr', bereich: e.bereich, name, typ: f.typ, anzahl, lager: e.lager || 0, waffen: [], montiert: e.fuer && anzahl ? { [e.fuer]: 1 } : e.montiert, datum: f.datum, stueck: cent || 0, ...(serie ? { serie } : {}), ...innenWerte(f), ...ringWerte(e, f, name), text: f.text.trim(), fotos: e.fotos, ...(f.gr && f.gr !== 'auto' ? { gr: f.gr } : {}) };
+    await waffeSpeichern(f.gr === 'auto' ? gRaten(x) : x); eBereich = x.bereich; eId = e.fuer ? null : x.id; tresor.entwurf = null; airTab = e.fuer ? 'umbau' : 'ausrdetail'; render(); scrollTo(0, 0);
   } catch (err) { alert('Speichern hat nicht geklappt.'); }
   finally { knopf.disabled = false; }
 }
@@ -1474,7 +1556,7 @@ async function importSubmit(form, f) {
   knopf.disabled = true;
   try {
     const neu = wahl.filter(([x]) => !x.altId).length, erg = wahl.length - neu;
-    await vieleSpeichern(wahl.map(([x, n]) => x.altId ? nachtrag(ausr().find(y => y.id === x.altId), x, n) : ({ id: id(), art: 'ausr', bereich: x.bereich, name: x.name, typ: x.typ, anzahl: n, stueck: x.stueck, ...(x.serie ? { serie: true } : {}), waffen: [], montiert: x.an && n ? { [x.an]: 1 } : {}, datum: x.datum, text: x.text, fotos: x.foto ? [x.foto] : [] })));
+    await vieleSpeichern(wahl.map(([x, n]) => x.altId ? nachtrag(ausr().find(y => y.id === x.altId), x, n) : gRaten({ id: id(), art: 'ausr', bereich: x.bereich, name: x.name, typ: x.typ, anzahl: n, stueck: x.stueck, ...(x.serie ? { serie: true } : {}), waffen: [], montiert: x.an && n ? { [x.an]: 1 } : {}, datum: x.datum, text: x.text, fotos: x.foto ? [x.foto] : [] })));
     eBereich = ['kzub', 'waffe', 'koerper', 'technik', 'verbrauch'].find(b => wahl.some(([x]) => x.bereich === b)); impListe = null; airTab = 'ausr'; render(); scrollTo(0, 0);
     alert(erg ? (neu ? neu + ' Artikel neu, ' : '') + erg + ' mit Kaufpreis ergänzt.' : wahl.length + ' Artikel übernommen.');
   } catch (e) { alert('Das hat nicht geklappt. Es wurde nichts übernommen.'); }
@@ -1502,12 +1584,12 @@ function ausgabeView() {
     <h2>Für Excel</h2><p>Eine Tabelle zum Ansehen und Ausdrucken, ohne Fotos. Sie lässt sich nicht wieder in die App laden.</p><button class="btn alt" data-act="al-csv">Liste für Excel</button>
     <p>Wartungsbuch, Spieltage und Packlisten sind nicht dabei. Für eine vollständige Kopie nimm das Backup.</p>`;
 }
-const listeZeile = (x, fotos) => x.art === 'waffe' ? { ...x, fotos: fotos ? x.fotos : [] } : (({ cent, ...r }) => ({ ...r, stueck: eStueck(x), waffen: [], montiert: mont(x), fotos: fotos ? x.fotos : [] }))(x);
+const listeZeile = (x, fotos) => x.art === 'waffe' ? { ...x, fotos: fotos ? x.fotos : [] } : (({ cent, gr, ...r }) => ({ ...r, gruppe: gName(x), stueck: eStueck(x), waffen: [], montiert: mont(x), fotos: fotos ? x.fotos : [] }))(x);
 function listeCsv() {
   const q = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, geld = c => ((c || 0) / 100).toFixed(2).replace('.', ',');
-  const z = [['Bereich', 'Kategorie', 'Name', 'Menge', 'Preis pro Stück', 'Preis gesamt', 'Gekauft am', 'Montiert an', 'Frei', 'Serienteil', 'Notiz']], B = { waffe: 'Waffenzubehör', koerper: 'Hauptteile', kzub: 'Zubehör Ausrüstung', technik: 'Technik und Werkzeug', verbrauch: 'Verbrauch' };
-  waffen().forEach(w => z.push(['Waffen', wTyp(w), w.name, 1, geld(wGesamt(w)), geld(wGesamt(w)), w.datum ? datum(w.datum) : '', '', '', '', w.text]));
-  listeAlle().filter(x => x.art === 'ausr').forEach(x => z.push([B[x.bereich], x.typ, x.name, x.anzahl, geld(eStueck(x)), geld(ePreis(x)), x.datum ? datum(x.datum) : '', montText(x), ['waffe', 'kzub'].includes(x.bereich) ? frei(x) : '', x.serie ? 'ja' : '', x.text]));
+  const z = [['Bereich', 'Kategorie', 'Gruppe', 'Name', 'Menge', 'Preis pro Stück', 'Preis gesamt', 'Gekauft am', 'Montiert an', 'Frei', 'Serienteil', 'Notiz']], B = { waffe: 'Waffenzubehör', koerper: 'Hauptteile', kzub: 'Zubehör Ausrüstung', technik: 'Technik und Werkzeug', verbrauch: 'Verbrauch' };
+  waffen().forEach(w => z.push(['Waffen', wTyp(w), '', w.name, 1, geld(wGesamt(w)), geld(wGesamt(w)), w.datum ? datum(w.datum) : '', '', '', '', w.text]));
+  listeAlle().filter(x => x.art === 'ausr').forEach(x => z.push([B[x.bereich], x.typ, gName(x), x.name, x.anzahl, geld(eStueck(x)), geld(ePreis(x)), x.datum ? datum(x.datum) : '', montText(x), ['waffe', 'kzub'].includes(x.bereich) ? frei(x) : '', x.serie ? 'ja' : '', x.text]));
   return '\ufeff' + z.map(r => r.map(q).join(';')).join('\r\n') + '\r\n';
 }
 async function ausgabeKlick(b) {
@@ -1529,9 +1611,9 @@ function listeRein(x) {
   const g = { id: x.id, art: x.art, name: x.name.trim().slice(0, 120), typ: txt(x.typ, 40) || 'Sonstiges', datum: tag(x.datum), text: txt(x.text, 5000), fotos: (Array.isArray(x.fotos) ? x.fotos : []).filter(f => typeof f === 'string' && FOTO.test(f)).slice(0, 30) };
   if (x.art === 'waffe') return { ...g, cent: ganz(x.cent, 1e9), umbauten: (Array.isArray(x.umbauten) ? x.umbauten : []).filter(u => u && typeof u.text === 'string').slice(0, 500).map(u => ({ id: LID.test(u.id) ? u.id : id(), text: u.text.slice(0, 500), cent: ganz(u.cent, 1e9), datum: tag(u.datum) })), tech: Object.fromEntries(TECH.filter(k => x.tech && typeof x.tech[k] === 'string' && x.tech[k]).map(k => [k, x.tech[k].slice(0, 60)])) };
   if (!['waffe', 'koerper', 'kzub', 'technik', 'verbrauch'].includes(x.bereich)) return null;
-  return { ...g, bereich: x.bereich, anzahl: ganz(x.anzahl, 999), stueck: ganz(x.stueck, 1e9), lager: ganz(x.lager, 999), waffen: [], montiert: zahlen(x.montiert), ...(x.serie === true ? { serie: true } : {}), ...(typeof x.innen === 'string' && /^[\w-]{1,30}$/.test(x.innen) ? { innen: x.innen } : {}), ...(ganz(x.mm, 2000) ? { mm: ganz(x.mm, 2000) } : {}), ...(ganz(x.ringe, 60) ? { ringe: ganz(x.ringe, 60) } : {}), ...(x.ringeW && typeof x.ringeW === 'object' ? { ringeW: Object.fromEntries(Object.entries(x.ringeW).filter(([i]) => LID.test(i) && i !== '__proto__').map(([i, n]) => [i, ganz(n, 60)])) } : {}) };
+  return { ...g, bereich: x.bereich, anzahl: ganz(x.anzahl, 999), stueck: ganz(x.stueck, 1e9), lager: ganz(x.lager, 999), ...(typeof x.gruppe === 'string' ? { gruppe: katName(x.gruppe) } : {}), waffen: [], montiert: zahlen(x.montiert), ...(x.serie === true ? { serie: true } : {}), ...(typeof x.innen === 'string' && /^[\w-]{1,30}$/.test(x.innen) ? { innen: x.innen } : {}), ...(ganz(x.mm, 2000) ? { mm: ganz(x.mm, 2000) } : {}), ...(ganz(x.ringe, 60) ? { ringe: ganz(x.ringe, 60) } : {}), ...(x.ringeW && typeof x.ringeW === 'object' ? { ringeW: Object.fromEntries(Object.entries(x.ringeW).filter(([i]) => LID.test(i) && i !== '__proto__').map(([i, n]) => [i, ganz(n, 60)])) } : {}) };
 }
-const listeKern = x => JSON.stringify([x.name, x.typ, x.datum || '', x.text || '', ...(x.art === 'waffe' ? [x.cent || 0, (x.umbauten || []).map(u => [u.text, u.cent, u.datum || '']), TECH.map(k => (x.tech || {})[k] || '')] : [x.anzahl, eStueck(x), !!x.serie, x.innen || '', +x.mm || 0, +x.ringe || 0, Object.entries(x.ringeW || {}).sort(), Object.entries(mont(x)).sort()])]);
+const listeKern = x => JSON.stringify([x.name, x.typ, x.datum || '', x.text || '', ...(x.art === 'waffe' ? [x.cent || 0, (x.umbauten || []).map(u => [u.text, u.cent, u.datum || '']), TECH.map(k => (x.tech || {})[k] || '')] : [gName(x), x.anzahl, eStueck(x), !!x.serie, x.innen || '', +x.mm || 0, +x.ringe || 0, Object.entries(x.ringeW || {}).sort(), Object.entries(mont(x)).sort()])]);
 function listeLesen(d) {
   if (d.format !== 1 || !Array.isArray(d.eintraege)) return alert('Diese Liste ist beschädigt oder stammt aus einer neueren Version der App.');
   const gut = d.eintraege.map(listeRein), l = gut.filter(Boolean), da = tresor.liste, um = {}, weg = new Set();
@@ -1541,6 +1623,7 @@ function listeLesen(d) {
   const tausch = m => Object.fromEntries(Object.entries(m).filter(([i]) => um[i] || da.some(y => y.id === i)).map(([i, n]) => [um[i] || i, n]));
   const e = [...new Map(l.map(x => [x.id, x])).values()].map(x => {
     const y = { ...x, id: um[x.id], ...(x.montiert ? { montiert: tausch(x.montiert) } : {}), ...(x.ringeW ? { ringeW: tausch(x.ringeW) } : {}) }, alt = da.find(q => q.id === y.id);
+    if (alt && y.art === 'ausr' && y.gruppe === undefined) y.gruppe = gName(alt);
     return { y, alt, stand: !alt ? 'neu' : listeKern(alt) === listeKern(y) && (!y.fotos.length || JSON.stringify(y.fotos) === JSON.stringify(alt.fotos || [])) ? 'gleich' : 'anders' };
   });
   if (!e.length) return alert('In der Liste war kein Artikel lesbar.');
@@ -1555,7 +1638,7 @@ function listeView() {
 }
 function listeUnterschied(a, y) {
   const t = [], d = (n, p, q) => { if (p !== q) t.push(`${n}: hier ${esc(p || 'leer')}, Datei ${esc(q || 'leer')}`); };
-  d('Name', a.name, y.name); d('Kategorie', a.typ, y.typ);
+  d('Name', a.name, y.name); d('Kategorie', a.typ, y.typ); if (a.art === 'ausr') d('Gruppe', gName(a) || 'ohne', y.gruppe || 'ohne');
   if (a.art === 'waffe') { d('Wert', euro(wGesamt(a)), euro(wGesamt(y))); d('Technik', techText(a.tech || {}), techText(y.tech)); }
   else { d('Menge', String(a.anzahl), String(y.anzahl)); d('Stückpreis', euro(eStueck(a)), euro(y.stueck)); const wo = x => Object.entries(x).map(([i, n]) => (n > 1 ? n + '× ' : '') + ((lst.e.find(q => q.y.id === i) || {}).y || basis(i) || { name: '?' }).name).sort().join(', ') || 'frei'; d('Montiert', wo(mont(a)), wo(y.montiert)); }
   if ((a.datum || '') !== y.datum) d('Gekauft', a.datum && datum(a.datum), y.datum && datum(y.datum));
@@ -1575,6 +1658,7 @@ async function listeSubmit(form) {
     await vieleSpeichern(w.map(({ y, alt }) => {
       const x = { ...(alt || {}), ...y, fotos: y.fotos.length ? y.fotos : alt ? alt.fotos || [] : [] };
       if (alt) { ['serie', 'innen', 'mm', 'ringe', 'ringeW'].forEach(k => { if (!(k in y)) delete x[k]; }); if (x.art === 'ausr') delete x.cent; }
+      if (x.art === 'ausr') { delete x.gr; if (x.gruppe) x.gr = gAnlegen(gKey(x.bereich, x.typ), x.gruppe); delete x.gruppe; }
       if (x.montiert) { let rest = x.anzahl; x.montiert = Object.fromEntries(Object.entries(x.montiert).filter(([i]) => ids.has(i)).map(([i, m]) => { m = Math.min(m, rest); rest -= m; return [i, m]; }).filter(z => z[1] > 0)); }
       return x;
     }));
@@ -4117,6 +4201,7 @@ document.addEventListener('click', e => {
   if ((b.dataset.act || '').startsWith('w-')) return waffeKlick(b);
   if ((b.dataset.act || '').startsWith('e-')) return ausrKlick(b);
   if ((b.dataset.act || '').startsWith('i-')) return importKlick(b);
+  if ((b.dataset.act || '').startsWith('ug-')) return gKlick(b);
   if ((b.dataset.act || '').startsWith('al-')) return ausgabeKlick(b);
   if ((b.dataset.act || '').startsWith('k-')) return packKlick(b);
   if ((b.dataset.act || '').startsWith('n-')) return wartKlick(b);
@@ -4166,6 +4251,8 @@ document.addEventListener('change', async e => {
   if (e.target.dataset.best) return bestHaken(e.target.dataset.best, e.target.checked);
   if (e.target.dataset.mont) return umbauHaken(e.target);
   if (e.target.dataset.um !== undefined) return umlegen(e.target);
+  if (e.target.id === 'egr') { const x = { ...ausr().find(x => x.id === eId) }; if (e.target.value) x.gr = e.target.value; else delete x.gr; const y = scrollY; try { await waffeSpeichern(x); } catch (err) { alert('Speichern hat nicht geklappt.'); } render(); return scrollTo(0, y); }
+  if (e.target.name === 'typ' && $('#grfeld') && e.target.closest('[data-form=e-teil]')) { const s = $('#grfeld select'); $('#grfeld').innerHTML = gFeld(tresor.entwurf.bereich, e.target.value, s ? s.value : '', !eId); if (s && s.value === '' && !eId) { const q = $('#grfeld select'); if (q) q.value = ''; } }
   if (e.target.id === 'ekatb') { eBereich = e.target.value; katEdit = null; return render(); }
   if (e.target.id === 'lfotos') { ausgabeFotos = e.target.checked; return; }
   if (e.target.id === 'idatei' && e.target.files[0]) { const d = e.target.files[0]; try { importPruefen(await d.text()); } catch (err) { alert('Die Datei ließ sich nicht lesen.'); } e.target.value = ''; return; }
@@ -4243,6 +4330,7 @@ document.addEventListener('submit', e => {
   const f = Object.fromEntries(new FormData(e.target));
   if (e.target.dataset.form.startsWith('t-')) return tresorSubmit(e.target, f);
   if (e.target.dataset.form.startsWith('w-')) return waffeSubmit(e.target, f);
+  if (e.target.dataset.form.startsWith('ug-')) return gSubmit(e.target, f);
   if (e.target.dataset.form.startsWith('i-')) return importSubmit(e.target, f);
   if (e.target.dataset.form.startsWith('k-')) return packSubmit(e.target.dataset.form, f);
   if (e.target.dataset.form === 'n-eintrag') return wartSubmit(e.target);
