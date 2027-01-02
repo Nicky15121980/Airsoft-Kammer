@@ -299,13 +299,28 @@ body.tarn[data-hg=carbon]::after{background:linear-gradient(color-mix(in srgb,va
 :root[data-design=koffer] .vitrine{background:linear-gradient(rgba(10,11,13,.35),rgba(10,11,13,.25) 55%,rgba(10,11,13,.6)),var(--koffer) center top/auto 205% #0d0f11}@media (orientation:portrait){:root[data-design=koffer] .vitrine{background:linear-gradient(rgba(10,11,13,.35),rgba(10,11,13,.25) 55%,rgba(10,11,13,.6)),var(--kofferh) center top/auto 225% #0d0f11}}
 :root:is([data-design=nacht],[data-design=koffer],[data-design=carbon]) :is(#pwpop form){border-color:var(--line);background:linear-gradient(180deg,var(--feld),var(--card) 40%);box-shadow:0 24px 70px rgba(0,0,0,.65)}:root:is([data-design=nacht],[data-design=koffer],[data-design=carbon]) .vittor{border-color:var(--line)}.hgw+h2{margin-top:22px}
 :root[data-design=nacht] .slogo.app{filter:hue-rotate(88deg) drop-shadow(0 6px 22px rgba(0,0,0,.6))}:root[data-design=koffer] .slogo.app{filter:saturate(.6) brightness(1.1) drop-shadow(0 6px 22px rgba(0,0,0,.6))}:root[data-design=carbon] .slogo.app{filter:hue-rotate(-28deg) saturate(1.25) drop-shadow(0 6px 22px rgba(0,0,0,.6))}
+/* Waffenwand */
+.wand{position:fixed;inset:0;z-index:7;overflow:hidden;display:flex;flex-direction:column;background:#232d35;color:#f4f5f6;color-scheme:dark}.laptop main>.wand{max-width:none;margin:0}
+.wdecke{flex:none;position:relative;height:calc(env(safe-area-inset-top) + 50px);background:linear-gradient(rgba(14,17,20,.8),rgba(14,17,20,.2)),repeating-linear-gradient(90deg,#3a3f43 0 70px,#2a2e31 70px 84px,#1e2123 84px 92px)}.wdecke::before{content:"";position:absolute;left:0;right:0;bottom:29px;height:5px;background:#0d0f10}
+.wdecke i{position:absolute;bottom:7px;width:20px;height:27px;margin-left:-10px;border-radius:4px 4px 7px 7px;background:linear-gradient(90deg,#b9bdc0,#f3f4f4 45%,#8f9497)}.wdecke i::after{content:"";position:absolute;left:2px;right:2px;bottom:-3px;height:7px;border-radius:50%;background:#fff6df;box-shadow:0 0 14px 7px rgba(255,238,187,.8),0 0 50px 20px rgba(255,230,160,.4)}
+.wdecke i:nth-child(1){left:18%}.wdecke i:nth-child(2){left:50%}.wdecke i:nth-child(3){left:82%}.wdecke i:nth-child(4){display:none}
+.wband{flex:none;position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:linear-gradient(#1b242b,#27323a);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.wband h1{flex:1;margin:0;font-size:clamp(16px,5vw,22px);line-height:1.1;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#f2c230;text-shadow:none}.wlogo{width:46px;height:46px;object-fit:contain;border-radius:6px}.wlogo.rund{border-radius:50%;object-fit:cover}
+.wband button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#0c1013;color:#f4f5f6;font-size:15px;font-weight:600}.wtabs{order:3;flex-basis:100%;display:flex}.wtabs button{border-radius:0;flex:1}.wtabs button:first-child{border-radius:22px 0 0 22px}.wtabs button:last-child{border-radius:0 22px 22px 0}.wtabs button[aria-pressed=true]{background:#f2c230;color:#1b1500}
+.wband button:focus-visible,.wwaffe:focus-visible{outline:3px solid #f2c230;outline-offset:3px}
+.wbahn{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.wbahn::-webkit-scrollbar{display:none}.wseite{flex:0 0 100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;background:#a6abae}
+.wflaeche{position:relative;min-height:100%;padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box;background:radial-gradient(ellipse 17% 520px at 18% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 17% 520px at 50% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 17% 520px at 82% -20px,rgba(255,243,207,.55),transparent 75%),linear-gradient(90deg,rgba(0,0,0,.14),transparent 12% 88%,rgba(0,0,0,.14)),linear-gradient(transparent,rgba(38,50,58,.34) 900px),repeating-linear-gradient(#eef0f1 0 43px,#fbfbfb 43px 45px,#8d9396 45px 47px,#4d5255 47px 49px,#d3d6d8 49px 50px)}
+.wlade{margin:0;padding:60px 20px;text-align:center;color:#23292e}.wwaffe{position:absolute;padding:0;border:0;background:none;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.wwaffe canvas{position:absolute;left:0;top:0;pointer-events:none}.wwaffe:active canvas{opacity:.8}
+.wschild{position:absolute;max-width:210px;overflow:hidden;border-radius:4px;background:#fff;color:#1b2126;box-shadow:0 2px 5px rgba(0,0,0,.4);font-size:12px;line-height:1.25;white-space:nowrap}.wschild b{display:block;overflow:hidden;text-overflow:ellipsis;padding:3px 8px;background:#173a5e;color:#fff;font-size:12px}.wschild i{display:inline-block;padding:4px 0 5px 8px;font-style:normal;font-weight:600}.wschild i:last-child{padding-right:8px}
+@media (min-width:620px){.wband{flex-wrap:nowrap;padding-top:9px;padding-bottom:9px}.wband h1{font-size:28px}.wtabs{order:2;flex-basis:auto}.wband>button{order:3}.wtabs button{flex:none}.wschild{max-width:260px;font-size:13.500px}.wschild b{font-size:13.500px}}
+@media (min-width:1000px){.wdecke i:nth-child(1){left:12.500%}.wdecke i:nth-child(2){left:37.500%}.wdecke i:nth-child(3){left:62.500%}.wdecke i:nth-child(4){display:block;left:87.500%}.wflaeche{background:radial-gradient(ellipse 15% 560px at 12.500% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 15% 560px at 37.500% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 15% 560px at 62.500% -20px,rgba(255,243,207,.55),transparent 75%),radial-gradient(ellipse 15% 560px at 87.500% -20px,rgba(255,243,207,.55),transparent 75%),linear-gradient(90deg,rgba(0,0,0,.14),transparent 12% 88%,rgba(0,0,0,.14)),linear-gradient(transparent,rgba(38,50,58,.34) 900px),repeating-linear-gradient(#eef0f1 0 43px,#fbfbfb 43px 45px,#8d9396 45px 47px,#4d5255 47px 49px,#d3d6d8 49px 50px)}}
 </style>
 </head>
 <body>
 <div id="tzdefs" aria-hidden="true"></div><img id="hgrund" alt="" hidden><img id="hlogo" alt="" hidden><main id="main"></main>
 <nav id="nav"></nav>
 <script>
-const VERSION = '1.3', STAND = '01.01.2027, 23:00';
+const VERSION = '1.4', STAND = '02.01.2027, 11:45';
 const KEY = 'airsoft-kammer';
 const leer = () => ({ airsoft: [], packl: [], packAkt: '', wartung: [], spiele: [], verliehen: [], wSort: 'name', eKat: { koerper: [], waffe: [] }, uebernommen: false, kWeg: {}, kName: {}, fiktiv: [], klapp: {}, geaendert: true, backup: null });
 let db = leer();
@@ -873,13 +888,14 @@ function airsoftView() {
     <button class="tile" data-act="e-technik">${ico('technik')}<b>Technik und Werkzeug</b><span>${anz(ausr('technik').length, 'Gerät', 'Geräte')}</span></button>
     <button class="tile" data-act="e-verbrauch">${ico('verbrauch')}<b>Verbrauch</b><span>${ausr('verbrauch').length ? anz(ausr('verbrauch').length, 'Artikel', 'Artikel') : 'BBs und Gas'}</span></button>
     <button class="tile" data-act="n-auf">${ico('wart')}<b>Wartungs&shy;buch</b><span>${wartInfo()}</span></button><button class="tile" data-act="r-auf">${ico('bestand')}<b>Bestands&shy;liste</b><span>Als PDF</span></button></div>
-    ${waffen().length ? '<button class="holotor" data-act="y-auf"><b>Technische Ansicht</b><span>Waffen als Zeichnung ansehen, zerlegen und umbauen</span></button>' : ''}${ausr().length ? '<button class="holotor werktor nurlap" data-act="p-auf"><b>Werkbank</b><span>Teile mit der Maus montieren und sortieren</span></button>' : ''}${waffen().length ? '<button class="holotor vittor" data-act="q-auf"><b>Vitrine</b><span>Deine Waffen im Vollbild zum Durchwischen</span></button>' : ''}${waffen().length || ausr().length ? `${wertKarte()}` : ''}${offenAlle() ? `<button class="btn" data-act="e-zu">Magazine zuweisen: ${offenAlle()}</button>` : ''}${ohneBild().length ? `<button class="btn alt" data-act="o-auf">Ohne Bild: ${ohneBild().length}</button>` : ''}<button class="btn alt" data-act="i-auf">Artikel importieren</button>${ausr('waffe').some(montN) ? '<button class="btn alt" data-act="y-abbau">Teile abbauen</button>' : ''}`;
+    ${waffen().length ? '<button class="holotor" data-act="y-auf"><b>Technische Ansicht</b><span>Waffen als Zeichnung ansehen, zerlegen und umbauen</span></button>' : ''}${ausr().length ? '<button class="holotor werktor nurlap" data-act="p-auf"><b>Werkbank</b><span>Teile mit der Maus montieren und sortieren</span></button>' : ''}${waffen().length ? '<button class="holotor vittor" data-act="q-auf"><b>Vitrine</b><span>Deine Waffen an der Wand, antippen für die Großansicht</span></button>' : ''}${waffen().length || ausr().length ? `${wertKarte()}` : ''}${offenAlle() ? `<button class="btn" data-act="e-zu">Magazine zuweisen: ${offenAlle()}</button>` : ''}${ohneBild().length ? `<button class="btn alt" data-act="o-auf">Ohne Bild: ${ohneBild().length}</button>` : ''}<button class="btn alt" data-act="i-auf">Artikel importieren</button>${ausr('waffe').some(montN) ? '<button class="btn alt" data-act="y-abbau">Teile abbauen</button>' : ''}`;
   if (airTab === 'werk') return werkView();
   if (airTab.startsWith('wart')) return wartView();
   if (airTab === 'bestand') return bestandView();
   if (airTab === 'blatt') return blattView();
   if (airTab.startsWith('spiel')) return spielView();
   if (airTab === 'vitrine') return vitrineView();
+  if (airTab === 'wand') return wandView();
   if (airTab === 'abbau') return abbauView();
   if (airTab === 'holo') return holoView();
   if (airTab === 'ohne') return ohneView();
@@ -1795,7 +1811,7 @@ let blatt = { foto: true, zeich: true, preis: true, wart: true }, blattW = '', b
 async function waffeSvg(i, breite, bunt) {
   const teile = waffeTeile(i).filter(t => !t.inn), q = vitBox(teile), inhalt = teile.map(t => `<g>${t.s}</g>`).join('');
   const r = 8, w = q[2] - q[0] + 2 * r, h = q[3] - q[1] + 2 * r, s = breite / w, k = Math.max(.62, Math.min(1.7, 700 / w)) * w / 700, px = n => (k * n).toFixed(3) + 'px';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${breite}" height="${Math.round(h * s)}" viewBox="${q[0] - r} ${q[1] - r} ${w} ${h}"><style>.a,.b,.m,.f,.o{stroke-linejoin:round;stroke-linecap:round}.a{stroke:#e4e8dd;stroke-width:${px(1.7)}}.b{stroke:#d3d8cb;stroke-width:${px(1.05)}}.m{stroke:#959d8f;stroke-width:${px(.75)}}.f{stroke:#69726a;stroke-width:${px(.5)}}.o{stroke:none}.v *{stroke:#e0b25c;stroke-dasharray:6 4}</style>${tz.DEFS}${inhalt}</svg>`.replace(/var\(--z\w+,(#\w+)\)/g, '$1').replace(/#[0-9a-f]{6}\b/g, h => bunt && getComputedStyle(document.documentElement).getPropertyValue('--z' + h.slice(1)).trim() || h);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${breite}" height="${Math.round(h * s)}" viewBox="${q[0] - r} ${q[1] - r} ${w} ${h}"><style>.a,.b,.m,.f,.o{stroke-linejoin:round;stroke-linecap:round}.a{stroke:#e4e8dd;stroke-width:${px(1.7)}}.b{stroke:#d3d8cb;stroke-width:${px(1.05)}}.m{stroke:#959d8f;stroke-width:${px(.75)}}.f{stroke:#69726a;stroke-width:${px(.5)}}.o{stroke:none}.v *{stroke:#e0b25c;stroke-dasharray:6 4}</style>${tz.DEFS}${inhalt}</svg>`.replace(/var\(--z\w+,(#\w+)\)/g, '$1').replace(/#[0-9a-f]{6}\b/g, h => typeof bunt === 'function' ? bunt(h) : bunt && getComputedStyle(document.documentElement).getPropertyValue('--z' + h.slice(1)).trim() || h);
   const im = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   im.width = breite; im.height = Math.round(h * s);
   try { await new Promise((ok, nein) => { im.onload = ok; im.onerror = nein; im.src = url; }); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
@@ -2063,6 +2079,75 @@ function vitrineView() {
     <div class="vbahn" id="vbahn" tabindex="0" aria-label="Waffen, zum Blättern wischen">${l.map(w => `<section class="vseite" data-w="${esc(w.id)}" aria-label="${esc(w.name)}"><div class="vbild"></div><div class="vtext"><small>${esc(wTyp(w))}</small><h2>${esc(w.name)}</h2><div class="vwerte">${vitWerte(w).map(([n, x]) => `<div><b>${esc(x)}</b>${n}</div>`).join('')}</div></div></section>`).join('')}</div>
     <div class="vfuss"><button data-act="q-vor" data-r="-1" aria-label="Vorherige Waffe">‹</button><button data-act="q-foto" aria-pressed="false">Foto</button><button data-act="q-roe" aria-pressed="false">Internals</button><button data-act="q-ex" aria-pressed="false">Zerlegen</button><button data-act="q-lauf" aria-pressed="false" aria-label="Diashow">▶</button><button data-act="q-vor" data-r="1" aria-label="Nächste Waffe">›</button></div><div id="vkarte" hidden></div></div>`;
 }
+// ---- Waffenwand: zwei Wände, Langwaffen und Pistolen. Antippen öffnet die Großansicht ----
+const WKURZ = ['Pistole', 'Revolver'], wandStand = { t: 0, y: [0, 0] };
+let wand = null, vitVon = '';
+const wandListen = () => { const l = waffen().sort(SORT.name[1]), k = w => WKURZ.includes(wTyp(w)); return [['Langwaffen', l.filter(w => !k(w))], ['Pistolen', l.filter(k)]].filter(x => x[1].length); };
+const wandTon = h => { const z = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), c = z(h); if (Math.max(...c) - Math.min(...c) > 45) return h; const l = Math.max(0, Math.min(1, ((.3 * c[0] + .59 * c[1] + .11 * c[2]) / 255 - .07) / .83)), [a, b, f] = l < .45 ? ['#070809', '#2f3236', l / .45] : ['#2f3236', '#6c7177', (l - .45) / .55], p = z(a), q = z(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
+function wandView() {
+  const l = wandListen(), t = Math.min(wandStand.t, l.length - 1);
+  if (!l.length) return `${pfad('w-start', 'Start')}<h1>Vitrine</h1><p>Leg zuerst eine Waffe an.</p>`;
+  return `<div class="wand" id="wand"><div class="wdecke" aria-hidden="true">${[1, 2, 3, 4].map(() => '<i></i>').join('')}</div>
+    <div class="wband">${tresor.logo ? `<img class="wlogo ${tresor.logo.rund ? 'rund' : ''}" src="${esc(tresor.logo.src)}" alt="Vereinslogo">` : ''}<h1>Airsoft Kammer</h1><button data-act="q-zu" aria-label="Vitrine schließen">Zurück</button>${l.length > 1 ? `<div class="wtabs" role="group" aria-label="Wand wählen">${l.map(([n, w], i) => `<button data-act="q-wand" data-i="${i}" aria-pressed="${i === t}">${n} ${w.length}</button>`).join('')}</div>` : ''}</div>
+    <div class="wbahn">${l.map(([n]) => `<section class="wseite" aria-label="${n}"><div class="wflaeche"><p class="wlade" role="status">Wand wird eingerichtet …</p></div></section>`).join('')}</div></div>`;
+}
+function wandStart() {
+  const el = $('#wand'); if (wand && wand.el === el) return;
+  const mein = wand = { el, lauf: 0, breite: 0, l: wandListen(), bahn: el.querySelector('.wbahn'), seiten: [...el.querySelectorAll('.wseite')] };
+  wandStand.t = Math.min(wandStand.t, mein.l.length - 1);
+  const zeig = () => el.querySelectorAll('.wtabs button').forEach((b, i) => b.setAttribute('aria-pressed', i === wandStand.t));
+  mein.bahn.addEventListener('scroll', () => { const n = Math.round(mein.bahn.scrollLeft / (mein.bahn.clientWidth || 1)); if (mein.fest || n === wandStand.t || !mein.l[n]) return; wandStand.t = n; zeig(); }, { passive: true });
+  mein.seiten.forEach((s, i) => s.addEventListener('scroll', () => { if (mein.fertig) wandStand.y[i] = s.scrollTop; }, { passive: true }));
+  let uhr = 0;
+  new ResizeObserver((x, o) => {
+    if (wand !== mein || !el.isConnected) return o.disconnect();
+    const b = el.clientWidth; if (Math.abs(b - mein.breite) < 2) return;
+    mein.fest = true; mein.bahn.scrollLeft = wandStand.t * b; clearTimeout(uhr); uhr = setTimeout(() => { mein.fest = false; wandBauen(mein); }, mein.breite ? 250 : 0); mein.breite = b;
+  }).observe(el);
+}
+// Ein Bild je Waffe in Anzeigegröße, der Schatten ist schon drin. Dazu ein grobes Raster, wo die Waffe etwas verdeckt
+async function wandBild(w, px) {
+  const d = Math.min(2.5, devicePixelRatio || 1), im = await waffeSvg(w.id, Math.round(px * d), wandTon), r = Math.round(16 * d), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = im.width + 2 * r; c.height = im.height + 2 * r;
+  x.drawImage(im, r, r, im.width, im.height);
+  const W = Math.ceil(im.width / d / 4), Ho = Math.ceil(im.height / d / 4), p = x.getImageData(0, 0, c.width, c.height).data, voll = new Uint8Array(W * Ho);
+  for (let j = 0; j < im.height; j += 2) for (let i = 0; i < im.width; i += 2) if (p[((j + r) * c.width + i + r) * 4 + 3] > 40) voll[Math.min(Ho - 1, Math.floor(j / d / 4)) * W + Math.min(W - 1, Math.floor(i / d / 4))] = 1;
+  x.clearRect(0, 0, c.width, c.height); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 9 * d; x.shadowOffsetX = 5 * d; x.shadowOffsetY = 9 * d; x.drawImage(im, r, r, im.width, im.height); x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 2 * d; x.shadowOffsetX = d; x.shadowOffsetY = 2 * d; x.drawImage(im, r, r, im.width, im.height);
+  c.style.cssText = `width:${c.width / d}px;height:${c.height / d}px;margin:-${r / d}px`; return { c, b: im.width / d, h: im.height / d, W, Ho, voll };
+}
+// Freier Platz fürs Schild: unter dem Lauf, sonst unter der Waffe
+function wandSchild(q, sb, sh, max) {
+  const frei = (x, y) => { for (let j = Math.max(0, Math.floor((y - 7) / 4)); j < Math.min(q.Ho, Math.ceil((y + sh + 7) / 4)); j++) for (let i = Math.max(0, Math.floor((x - 7) / 4)); i < Math.min(q.W, Math.ceil((x + sb + 7) / 4)); i++) if (q.voll[j * q.W + i]) return false; return true; };
+  const xs = []; for (let x = q.b * .42; x <= max - sb; x += 5) xs.push(x); xs.sort((a, b) => Math.abs(a - q.b * .62) - Math.abs(b - q.b * .62));
+  for (let y = q.h * .45; y < q.h + 4; y += 4) for (const x of xs) if (frei(x, y)) return [x, frei(x, y + 8) ? y + 8 : y];
+  return [Math.max(0, Math.min(max - sb, q.b * .45)), q.h + 6];
+}
+async function wandBauen(mein) {
+  const lauf = ++mein.lauf, weg = () => wand !== mein || lauf !== mein.lauf || !mein.el.isConnected, B = mein.breite, Ho = mein.bahn.clientHeight, gross = B >= 620;
+  for (let i = 0; i < mein.l.length; i++) {
+    const s = (i + wandStand.t) % mein.l.length, [name, l] = mein.l[s], kurz = name === 'Pistolen', rand = gross ? 26 : 16, luft = gross ? 20 : 22, feld = mein.seiten[s].firstElementChild;
+    try {
+      const m = l.map(w => { const q = vitBox(waffeTeile(w.id).filter(t => !t.inn)); return [q[2] - q[0] + 16, q[3] - q[1] + 16]; }), maxB = Math.max(...m.map(q => q[0]));
+      // Größte Anordnung, die ohne Scrollen passt; sonst am Handy einspaltig, am PC dreispaltig
+      const plan = c => { const z = (B - 2 * rand - (c - 1) * luft) / c, k = kurz ? 0 : Math.min(.72, (z - (gross ? 8 : 0)) / maxB), g = m.map(([b]) => kurz ? Math.min(z - 10, gross ? 380 : 340) : b * k); let h = 20; for (let n = 0; n < l.length; n += c) h += Math.max(...m.slice(n, n + c).map(([b, hh], j) => hh / b * g[n + j])) + 62; return { c, z, g, h }; };
+      const viele = Math.min(l.length, gross ? (kurz && B >= 1000 ? 4 : B >= 1000 ? 3 : 2) : kurz && l.length > 3 ? 2 : 1), p = Array.from({ length: viele }, (x, n) => plan(n + 1)), passt = p.filter(q => q.h <= Ho).sort((a, b) => b.g[0] - a.g[0] || b.c - a.c)[0] || p[viele - 1];
+      const karten = [];
+      for (let n = 0; n < l.length; n++) { const q = await wandBild(l[n], passt.g[n]); if (weg()) return; karten.push(q); }
+      feld.innerHTML = '';
+      const knopf = karten.map((q, n) => { const w = l[n], t = w.tech || {}, b = document.createElement('button'); b.className = 'wwaffe'; b.dataset.act = 'q-gross'; b.dataset.id = w.id; b.innerHTML = `<span class="wschild"><b>${esc(w.name)}</b>${[t.antrieb, t.joule && t.joule + ' J', t.bb && t.bb + ' g'].filter(Boolean).map(z => `<i>${esc(z)}</i>`).join('')}</span>`; b.prepend(q.c); feld.append(b); return b; });
+      let y = gross ? 28 : 20; const reihen = [], schild = [];
+      for (let n = 0; n < l.length; n += passt.c) {
+        let h = 0; const leer = (Math.max(0, n + passt.c - l.length) * (passt.z + luft)) / 2;
+        for (let j = n; j < Math.min(l.length, n + passt.c); j++) { const e = knopf[j].querySelector('.wschild'), q = karten[j], x = rand + leer + (j - n) * (passt.z + luft) + (passt.z - q.b) / 2, sch = wandSchild(q, e.offsetWidth, e.offsetHeight, Math.max(q.b, rand + leer + (j - n) * (passt.z + luft) + passt.z + (gross ? 10 : 6) - x)); schild[j] = [e, sch, x]; h = Math.max(h, q.h, sch[1] + e.offsetHeight); }
+        reihen.push([n, h]); y += h + (gross ? 26 : 24);
+      }
+      // Bleibt Platz, verteilen sich die Reihen auf die Höhe
+      const mehr = Math.max(0, Math.min(gross ? 90 : 60, (Ho - y) / (reihen.length + 1))); y = (gross ? 28 : 20) + (reihen.length === 1 ? Math.max(0, Ho - y) * .36 : mehr * .6);
+      reihen.forEach(([n, h]) => { for (let j = n; j < Math.min(l.length, n + passt.c); j++) { const [e, sch, x] = schild[j], q = karten[j]; knopf[j].style.cssText = `left:${x}px;top:${y}px;width:${q.b}px;height:${Math.max(q.h, sch[1] + e.offsetHeight)}px`; e.style.left = sch[0] + 'px'; e.style.top = sch[1] + 'px'; } y += h + (gross ? 26 : 24) + mehr; });
+      feld.style.height = Math.max(y, Ho) + 'px'; mein.seiten[s].scrollTop = wandStand.y[s];
+    } catch (e) { if (weg()) return; feld.innerHTML = '<p class="wlade">Die Wand ließ sich nicht zeichnen.</p>'; }
+  }
+  mein.fertig = true;
+}
 function vitrineStart() {
   if (vit && vit.el === $('#vitrine')) return;
   const el = $('#vitrine'), alt = vit; if (!el) return; vit = { el, i: 0, ex: false, foto: false, roe: false, lauf: false, teile: new Map(), funken: [], bahn: $('#vbahn') };
@@ -2126,8 +2211,10 @@ async function vitBild(w, foto) {
 }
 async function vitKlick(b) {
   const a = b.dataset.act;
-  if (a === 'q-auf') { airTab = 'vitrine'; vit = b.dataset.id ? { w: b.dataset.id } : null; render(); return scrollTo(0, 0); }
-  if (a === 'q-zu') { clearInterval(vit && vit.uhr); vit = null; airTab = 'start'; render(); return scrollTo(0, 0); }
+  if (a === 'q-auf' && !b.dataset.id) { wandStand.t = 0; wandStand.y = [0, 0]; airTab = 'wand'; render(); return scrollTo(0, 0); }
+  if (a === 'q-auf' || a === 'q-gross') { vitVon = a === 'q-gross' ? 'wand' : ''; airTab = 'vitrine'; vit = { w: b.dataset.id }; render(); return scrollTo(0, 0); }
+  if (a === 'q-wand') return wand && wand.bahn.scrollTo({ left: b.dataset.i * wand.bahn.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  if (a === 'q-zu') { clearInterval(vit && vit.uhr); vit = null; airTab = airTab === 'vitrine' && vitVon === 'wand' ? 'wand' : 'start'; vitVon = ''; render(); return scrollTo(0, 0); }
   if (!vit || !vit.el) return;
   if (a === 'q-vor') { vitLauf(false); return vitGeh(+b.dataset.r); }
   if (a === 'q-foto') { vit.foto = !vit.foto; vit.ex = false; return vitZeigen(); }
@@ -3996,6 +4083,7 @@ function render() {
   document.querySelectorAll('.spalte').forEach((e, i) => { e.scrollTop = rollt[i] || 0; });
   if ($('#holo')) holoStart(); else H = null;
   umbauMerken();
+  if ($('#wand')) wandStart(); else wand = null;
   if ($('#vitrine')) vitrineStart(); else if (vit && vit.el) { clearInterval(vit.uhr); vit = null; }
   const an = navAn();
   $('#nav').innerHTML = NAV.map(([k, i, n]) => `<button data-go="${k}" class="${k === an ? 'on' : ''}" ${k === an ? 'aria-current="page"' : ''}>${ico(i)}<span>${n}</span></button>`).join('');
